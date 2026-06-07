@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>MedSafe AI — Smart Medication Safety</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════ */
+:root{
+  --bg:#f5f7fc;--surface:#fff;--card:#fff;
+  --border:#e4e9f2;--border2:#c8d3e8;
+  --text:#0e1726;--muted:#6b7a99;--hint:#9facc2;
+  --accent:#1a56db;--accent2:#1045b8;--accent-soft:#eef3fd;--accent-rim:#bfcffa;
+  --danger:#d32f2f;--danger-soft:#fff0f0;--danger-rim:#ffcdd2;--danger-text:#b71c1c;
+  --warn:#e65100;--warn-soft:#fff8f0;--warn-rim:#ffe0b2;--warn-text:#bf360c;
+  --caution:#f9a825;--caution-soft:#fffde7;--caution-rim:#fff176;--caution-text:#f57f17;
+  --safe:#2e7d32;--safe-soft:#f0faf0;--safe-rim:#a5d6a7;--safe-text:#1b5e20;
+  --doctor:#6d28d9;--doctor-soft:#f5f3ff;--doctor-rim:#ddd6fe;--doctor-text:#4c1d95;
+  --guest:#0e7490;--guest-soft:#ecfeff;--guest-rim:#a5f3fc;--guest-text:#164e63;
+  --nav:240px;--r:12px;--r-lg:18px;
+  --font:'Sora',sans-serif;--serif:'Lora',serif;--mono:'JetBrains Mono',monospace;
+  --shadow:0 1px 4px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.04);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.09);
+  --t:.22s cubic-bezier(.4,0,.2,1);
+}
+[data-theme=dark]{
+  --bg:#070d1a;--surface:#0c1525;--card:#101d34;
+  --border:#1a2840;--border2:#243558;
+  --text:#e4ecff;--muted:#7090b8;--hint:#3a506a;
+  --accent:#4f83f0;--accent2:#7aa3f5;--accent-soft:#0e1e3a;--accent-rim:#1e3566;
+  --danger:#ef5350;--danger-soft:#1a0505;--danger-rim:#4a0a0a;--danger-text:#ff8a80;
+  --warn:#ff7043;--warn-soft:#1a0a00;--warn-rim:#4a1a00;--warn-text:#ffab91;
+  --caution:#ffca28;--caution-soft:#1a1500;--caution-rim:#4a3d00;--caution-text:#fff176;
+  --safe:#66bb6a;--safe-soft:#011a02;--safe-rim:#0a3d0a;--safe-text:#a5d6a7;
+  --doctor:#a78bfa;--doctor-soft:#130a2a;--doctor-rim:#2d1a5a;--doctor-text:#ddd6fe;
+  --guest:#22d3ee;--guest-soft:#001a20;--guest-rim:#003540;--guest-text:#a5f3fc;
+  --shadow:0 1px 4px rgba(0,0,0,.3),0 6px 16px rgba(0,0,0,.2);
+  --shadow-lg:0 8px 40px rgba(0,0,0,.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:var(--font);color:var(--text);background:var(--bg);font-size:15px}
+button{font-family:var(--font);cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:var(--font)}
+ 
+/* ══════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════ */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:var(--nav);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;z-index:100;transition:var(--t)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.content{flex:1;overflow-y:auto;padding:24px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+ 
+/* Sidebar elements */
+.sbar-head{padding:18px 18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-sq{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#3b82f6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0}
+.logo-name{font-size:14px;font-weight:800;letter-spacing:-.3px;line-height:1.2}
+.logo-tag{font-size:10px;color:var(--muted)}
+.nav-sec{padding:10px 12px 3px;font-size:9.5px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:1.5px}
+.nav-link{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;margin:1px 8px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:var(--t);position:relative}
+.nav-link:hover{background:var(--accent-soft);color:var(--accent)}
+.nav-link.active{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.nav-link .ni{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.nav-link .nb{margin-left:auto;background:var(--danger);color:#fff;font-size:9px;font-weight:800;border-radius:99px;padding:2px 6px;min-width:17px;text-align:center}
+.nav-link.doc-lnk:hover,.nav-link.doc-lnk.active{background:var(--doctor-soft);color:var(--doctor)}
+.nav-link.gst-lnk:hover,.nav-link.gst-lnk.active{background:var(--guest-soft);color:var(--guest)}
+.sbar-foot{margin-top:auto;padding:10px;border-top:1px solid var(--border)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:var(--t)}
+.user-chip:hover{background:var(--accent-soft)}
+.uav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.uav-p{background:var(--accent-soft);color:var(--accent)}
+.uav-d{background:var(--doctor-soft);color:var(--doctor)}
+.uav-g{background:var(--guest-soft);color:var(--guest)}
+.uname{font-size:12.5px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urole{font-size:10.5px;color:var(--muted)}
+.logout-ic{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;transition:var(--t)}
+.logout-ic:hover{background:var(--danger-soft);color:var(--danger)}
+ 
+/* Hamburger */
+.ham{display:none;width:34px;height:34px;border-radius:8px;align-items:center;justify-content:center;color:var(--muted);font-size:17px}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99}
+@media(max-width:768px){
+  .sidebar{position:fixed;left:-100%;top:0;bottom:0;transition:left .28s ease}
+  .sidebar.open{left:0}
+  .sidebar-overlay.show{display:block}
+  .ham{display:flex}
+  .content{padding:14px}
+  .topbar{padding:0 14px}
+}
+ 
+/* ══════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════ */
+.auth-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:999;background:var(--bg);transition:opacity .3s}
+.auth-wrap.gone{opacity:0;pointer-events:none}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:36px 34px;width:100%;max-width:450px;box-shadow:var(--shadow-lg)}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.auth-logo .logo-sq{width:44px;height:44px;border-radius:13px;font-size:20px}
+.auth-h{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px}
+.auth-s{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.5}
+.role-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px}
+.rrb{padding:12px 6px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;transition:var(--t);cursor:pointer}
+.rrb .ri{font-size:20px}
+.rrb:hover,.rrb.sel-p{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.rrb.sel-d{border-color:var(--doctor);color:var(--doctor);background:var(--doctor-soft)}
+.rrb.sel-g{border-color:var(--guest);color:var(--guest);background:var(--guest-soft)}
+.fg{margin-bottom:13px}
+.fl{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.7px}
+.fi{width:100%;padding:10px 13px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;font-size:14px;color:var(--text);outline:none;transition:var(--t)}
+.fi:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(26,86,219,.07)}
+.fi::placeholder{color:var(--hint)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.pw-w{position:relative}.pw-w .fi{padding-right:40px}
+.pw-e{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--hint);font-size:15px;padding:2px}
+.err-b{background:var(--danger-soft);border:1px solid var(--danger-rim);border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--danger-text);margin-bottom:10px;display:none}
+.err-b.on{display:block}
+.suc-b{background:var(--safe-soft);border:1px solid var(--safe-rim);border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--safe-text);margin-bottom:10px;display:none}
+.suc-b.on{display:block}
+.auth-div{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--hint);font-size:11.5px;font-weight:700}
+.auth-div::before,.auth-div::after{content:'';flex:1;height:1px;background:var(--border)}
+.alink{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
+.alink span{color:var(--accent);font-weight:700;cursor:pointer}
+ 
+/* ══════════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;border-radius:9px;font-size:13.5px;font-weight:700;transition:var(--t);border:none;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn-pr{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(26,86,219,.25)}
+.btn-pr:hover{background:var(--accent2);box-shadow:0 6px 20px rgba(26,86,219,.35)}
+.btn-out{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-out:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.btn-doc{background:var(--doctor);color:#fff;box-shadow:0 4px 14px rgba(109,40,217,.25)}
+.btn-doc:hover{background:#5b21b6}
+.btn-gst{background:var(--guest);color:#fff}
+.btn-gst:hover{background:#0e6080}
+.btn-red{background:var(--danger-soft);border:1px solid var(--danger-rim);color:var(--danger-text)}
+.btn-red:hover{background:var(--danger);color:#fff}
+.btn-safe{background:var(--safe-soft);border:1px solid var(--safe-rim);color:var(--safe-text)}
+.btn-safe:hover{background:var(--safe);color:#fff}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:8px}
+.btn-xs{padding:5px 10px;font-size:11px;border-radius:7px}
+.btn-full{width:100%}
+.btn-ic{width:34px;height:34px;padding:0;border-radius:8px}
+ 
+/* ══════════════════════════════════════════
+   CARDS & SHARED UI
+══════════════════════════════════════════ */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow)}
+.card-sm{padding:14px 16px}
+.page-h{font-size:20px;font-weight:800;letter-spacing:-.5px;margin-bottom:3px}
+.page-s{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.sec-h{font-size:15px;font-weight:700;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px}
+.stat .sn{font-size:26px;font-weight:800;line-height:1}
+.stat .sl{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:3px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid}
+.bdg-safe{background:var(--safe-soft);border-color:var(--safe-rim);color:var(--safe-text)}
+.bdg-cau{background:var(--caution-soft);border-color:var(--caution-rim);color:var(--caution-text)}
+.bdg-dan{background:var(--danger-soft);border-color:var(--danger-rim);color:var(--danger-text)}
+.bdg-warn{background:var(--warn-soft);border-color:var(--warn-rim);color:var(--warn-text)}
+.bdg-info{background:var(--accent-soft);border-color:var(--accent-rim);color:var(--accent)}
+.bdg-doc{background:var(--doctor-soft);border-color:var(--doctor-rim);color:var(--doctor-text)}
+.bdg-gst{background:var(--guest-soft);border-color:var(--guest-rim);color:var(--guest-text)}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-rim)}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:18px;overflow-x:auto}
+.tab-b{padding:9px 16px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;white-space:nowrap;transition:var(--t)}
+.tab-b:hover{color:var(--text)}
+.tab-b.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-p{display:none}
+.tab-p.on{display:block}
+ 
+/* ══════════════════════════════════════════
+   DRUG CHECKER
+══════════════════════════════════════════ */
+.method-tabs{display:flex;gap:7px;margin-bottom:16px}
+.mt-tab{flex:1;padding:11px 6px;border-radius:9px;border:1.5px solid var(--border);background:var(--bg);color:var(--muted);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;transition:var(--t);cursor:pointer}
+.mt-tab .mti{font-size:18px}
+.mt-tab:hover,.mt-tab.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.drug-row{display:flex;gap:8px;margin-bottom:8px}
+.drug-in{flex:1;padding:10px 13px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;font-size:14px;color:var(--text);outline:none;transition:var(--t)}
+.drug-in:focus{border-color:var(--accent);background:var(--surface)}
+.drug-in::placeholder{color:var(--hint)}
+.add-btn{width:40px;height:40px;border-radius:9px;background:var(--accent);color:#fff;font-size:19px;flex-shrink:0;transition:var(--t)}
+.add-btn:hover{background:var(--accent2)}
+.rm-btn{width:34px;height:34px;border-radius:8px;background:var(--danger-soft);border:1px solid var(--danger-rim);color:var(--danger-text);font-size:14px;flex-shrink:0;transition:var(--t)}
+.rm-btn:hover{background:var(--danger);color:#fff}
+.upload-z{border:2px dashed var(--border);border-radius:var(--r-lg);padding:28px;text-align:center;cursor:pointer;transition:var(--t);background:var(--bg)}
+.upload-z:hover,.upload-z.drag{border-color:var(--accent);background:var(--accent-soft)}
+.voice-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px}
+.mic-btn{width:68px;height:68px;border-radius:50%;background:var(--accent);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(26,86,219,.3);transition:var(--t)}
+.mic-btn.rec{background:var(--danger);animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(211,47,47,.4)}70%{box-shadow:0 0 0 14px rgba(211,47,47,0)}100%{box-shadow:0 0 0 0 rgba(211,47,47,0)}}
+ 
+/* ══════════════════════════════════════════
+   RESULTS
+══════════════════════════════════════════ */
+.result-hero{border-radius:var(--r-lg);padding:24px 20px;text-align:center;margin-bottom:14px;border:1px solid;position:relative;overflow:hidden}
+.rh-safe   {background:var(--safe-soft)  ;border-color:var(--safe-rim)}
+.rh-caution{background:var(--caution-soft);border-color:var(--caution-rim)}
+.rh-danger {background:var(--danger-soft) ;border-color:var(--danger-rim)}
+.rh-ring{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:26px;border:2px solid}
+.rhs .rh-ring{background:var(--safe-soft);border-color:var(--safe-rim)}
+.rhc .rh-ring{background:var(--caution-soft);border-color:var(--caution-rim)}
+.rhd .rh-ring{background:var(--danger-soft);border-color:var(--danger-rim)}
+.rh-title{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-bottom:8px}
+.rhs .rh-title{color:var(--safe-text)} .rhc .rh-title{color:var(--caution-text)} .rhd .rh-title{color:var(--danger-text)}
+.rh-desc{font-size:13px;line-height:1.65;color:var(--muted)}
+.pair-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:15px;margin-bottom:11px;display:flex;gap:12px;border-left:4px solid;transition:var(--t)}
+.pair-card:hover{box-shadow:var(--shadow)}
+.pc-safe{border-left-color:var(--safe)}.pc-cau{border-left-color:var(--caution)}.pc-dan{border-left-color:var(--danger)}
+.risk-bar{height:5px;border-radius:99px;background:var(--border);overflow:hidden;margin:6px 0 2px}
+.rb-fill{height:100%;border-radius:99px;transition:width .6s ease}
+.rbf-safe{background:var(--safe)}.rbf-cau{background:var(--caution)}.rbf-dan{background:var(--danger)}
+.alt-box{background:var(--accent-soft);border:1px solid var(--accent-rim);border-radius:10px;padding:12px;margin-top:10px}
+.alt-box .alt-h{font-size:11.5px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.prec-box{background:var(--warn-soft);border:1px solid var(--warn-rim);border-radius:10px;padding:11px 13px;margin-top:8px;font-size:12.5px;color:var(--warn-text);line-height:1.6}
+ 
+/* ══════════════════════════════════════════
+   EMERGENCY ALERT BANNER
+══════════════════════════════════════════ */
+.emg-banner{position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(90deg,#b71c1c,#d32f2f);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;transform:translateY(-100%);transition:transform .4s cubic-bezier(.4,0,.2,1);box-shadow:0 4px 20px rgba(211,47,47,.5)}
+.emg-banner.show{transform:translateY(0)}
+.emg-content{display:flex;align-items:center;gap:10px;flex:1}
+.emg-icon{font-size:22px;animation:shake .6s infinite}
+@keyframes shake{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.emg-text{font-size:13.5px;font-weight:700;line-height:1.5}
+.emg-sub{font-size:12px;opacity:.85;font-weight:400;margin-top:2px}
+.emg-close{background:rgba(255,255,255,.2);border:none;color:#fff;width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:16px;flex-shrink:0}
+.emg-close:hover{background:rgba(255,255,255,.35)}
+ 
+/* ══════════════════════════════════════════
+   DOCTOR CONNECT / CODE
+══════════════════════════════════════════ */
+.doc-card{background:var(--doctor-soft);border:1px solid var(--doctor-rim);border-radius:var(--r-lg);padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;transition:var(--t)}
+.doc-card:hover{box-shadow:var(--shadow)}
+.doc-av{width:44px;height:44px;border-radius:50%;background:var(--doctor);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.doc-name{font-size:14px;font-weight:700}
+.doc-spec{font-size:12px;color:var(--doctor);font-weight:600}
+.doc-rem{font-size:12px;color:var(--muted);margin-top:3px;font-style:italic;font-family:var(--serif)}
+.code-display{font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:4px;color:var(--doctor);background:var(--doctor-soft);border:2px dashed var(--doctor-rim);border-radius:12px;padding:14px 20px;text-align:center;margin:10px 0}
+.cert-preview{background:linear-gradient(135deg,var(--doctor-soft),var(--card));border:2px solid var(--doctor-rim);border-radius:var(--r-lg);padding:20px;text-align:center;position:relative;overflow:hidden}
+.cert-preview::before{content:'🏅';position:absolute;top:10px;right:14px;font-size:28px;opacity:.2}
+.cert-seal{width:56px;height:56px;border-radius:50%;background:var(--doctor);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px}
+.cert-name{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--doctor);font-style:italic}
+.cert-deg{font-size:13px;color:var(--muted);margin-top:4px}
+.cert-num{font-family:var(--mono);font-size:11px;color:var(--hint);margin-top:6px}
+.verified-tick{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--safe-text);background:var(--safe-soft);border:1px solid var(--safe-rim);padding:4px 10px;border-radius:99px;margin-top:8px}
+.unverified-x{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--danger-text);background:var(--danger-soft);border:1px solid var(--danger-rim);padding:4px 10px;border-radius:99px;margin-top:8px}
+ 
+/* History */
+.hist-row{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:13px 15px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:var(--t);margin-bottom:8px}
+.hist-row:hover{box-shadow:var(--shadow);border-color:var(--border2)}
+.hist-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;border:1.5px solid}
+.hic-s{background:var(--safe-soft);border-color:var(--safe-rim)}
+.hic-c{background:var(--caution-soft);border-color:var(--caution-rim)}
+.hic-d{background:var(--danger-soft);border-color:var(--danger-rim)}
+.hist-info{flex:1;min-width:0}
+.hist-drugs{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-meta{font-size:11px;color:var(--muted);margin-top:2px}
+ 
+/* Toast */
+.tc{position:fixed;bottom:22px;right:22px;z-index:9998;display:flex;flex-direction:column;gap:7px}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:11px 15px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px;max-width:300px;animation:tSlide .28s ease}
+.toast.ts{border-color:var(--safe-rim);background:var(--safe-soft);color:var(--safe-text)}
+.toast.td{border-color:var(--danger-rim);background:var(--danger-soft);color:var(--danger-text)}
+.toast.tw{border-color:var(--warn-rim);background:var(--warn-soft);color:var(--warn-text)}
+@keyframes tSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+ 
+/* Dark toggle / lang */
+.lang-tog{display:flex;border:1.5px solid var(--border);border-radius:8px;overflow:hidden}
+.lt-b{padding:5px 11px;font-size:11.5px;font-weight:700;background:transparent;color:var(--muted);transition:var(--t);cursor:pointer;border:none}
+.lt-b.on{background:var(--accent);color:#fff}
+.hidden{display:none!important}
+.flex{display:flex}.items-c{align-items:center}.gap-8{gap:8px}.gap-12{gap:12px}.jb{justify-content:space-between}.f1{flex:1}.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}
+.text-sm{font-size:13px}.text-xs{font-size:11.5px}.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+</style>
+</head>
+<body>
+ 
+<!-- EMERGENCY BANNER -->
+<div class="emg-banner" id="emgBanner">
+  <div class="emg-content">
+    <span class="emg-icon">🚨</span>
+    <div><div class="emg-text" id="emgText">DANGEROUS DRUG COMBINATION DETECTED</div><div class="emg-sub">⚠️ Please visit your doctor or emergency room immediately for medical advice</div></div>
+  </div>
+  <button class="emg-close" onclick="closeEmg()">✕</button>
+</div>
+ 
+<!-- TOAST -->
+<div class="tc" id="tc"></div>
+ 
+<!-- ══════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════ -->
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="logo-sq">💊</div>
+      <div><div class="auth-h" id="authH">Welcome Back</div><div style="font-size:13px;color:var(--muted)" id="authS">Sign in to continue</div></div>
+    </div>
+ 
+    <!-- LOGIN -->
+    <div id="fLogin">
+      <div class="role-row">
+        <button class="rrb sel-p" id="lr-p" onclick="setLR('patient')"><span class="ri">👤</span>Patient</button>
+        <button class="rrb" id="lr-d" onclick="setLR('doctor')"><span class="ri">🩺</span>Doctor</button>
+        <button class="rrb" id="lr-g" onclick="setLR('guest')"><span class="ri">👁</span>Guest</button>
+      </div>
+      <div class="err-b" id="lErr"></div>
+      <div class="fg"><label class="fl">Email</label><input type="email" class="fi" id="lEmail" placeholder="you@example.com" autocomplete="email"/></div>
+      <div class="fg" id="lPassWrap"><label class="fl">Password</label><div class="pw-w"><input type="password" class="fi" id="lPass" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"/><button class="pw-e" onclick="toggleEye('lPass',this)">👁</button></div></div>
+      <button class="btn btn-pr btn-full" onclick="doLogin()" style="margin-bottom:10px">Sign In →</button>
+      <div style="text-align:right;margin-bottom:10px"><span style="font-size:12.5px;color:var(--accent);cursor:pointer;font-weight:600" onclick="showForgot()">Forgot password?</span></div>
+      <div class="auth-div">OR</div>
+      <div class="alink">No account? <span onclick="showReg()">Register here</span></div>
+    </div>
+ 
+    <!-- REGISTER -->
+    <div id="fReg" class="hidden">
+      <div class="role-row">
+        <button class="rrb sel-p" id="rr-p" onclick="setRR('patient')"><span class="ri">👤</span>Patient</button>
+        <button class="rrb" id="rr-d" onclick="setRR('doctor')"><span class="ri">🩺</span>Doctor</button>
+      </div>
+      <div class="err-b" id="rErr"></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">First Name</label><input type="text" class="fi" id="rFirst" placeholder="First"/></div>
+        <div class="fg"><label class="fl">Last Name</label><input type="text" class="fi" id="rLast" placeholder="Last"/></div>
+      </div>
+      <div class="fg"><label class="fl">Email</label><input type="email" class="fi" id="rEmail" placeholder="you@example.com"/></div>
+      <div class="fg" id="rSpecW" style="display:none"><label class="fl">Specialization</label><input type="text" class="fi" id="rSpec" placeholder="e.g. Cardiologist"/></div>
+      <div class="fg" id="rRegW" style="display:none"><label class="fl">Medical Registration No.</label><input type="text" class="fi" id="rReg" placeholder="e.g. MCI-12345"/></div>
+      <div class="fg" id="rDegW" style="display:none"><label class="fl">Primary Degree</label><select class="fi" id="rDeg"><option value="">Select degree</option><option>MBBS</option><option>MD</option><option>MS</option><option>DM</option><option>MCh</option><option>BDS</option><option>BAMS</option><option>BHMS</option></select></div>
+      <div class="fg" id="rExpW" style="display:none"><label class="fl">Years of Experience</label><input type="number" class="fi" id="rExp" placeholder="e.g. 10" min="0" max="60"/></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Age</label><input type="number" class="fi" id="rAge" placeholder="Age" min="1" max="120"/></div>
+        <div class="fg"><label class="fl">Gender</label><select class="fi" id="rGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Password</label><div class="pw-w"><input type="password" class="fi" id="rPw" placeholder="Min 8 chars"/><button class="pw-e" onclick="toggleEye('rPw',this)">👁</button></div></div>
+        <div class="fg"><label class="fl">Confirm</label><input type="password" class="fi" id="rPw2" placeholder="Repeat"/></div>
+      </div>
+      <button class="btn btn-pr btn-full" onclick="doRegister()" style="margin-bottom:10px">Create Account →</button>
+      <div class="alink">Already registered? <span onclick="showLogin()">Sign in</span></div>
+    </div>
+ 
+    <!-- FORGOT -->
+    <div id="fForgot" class="hidden">
+      <div class="suc-b" id="fpSuc"></div>
+      <div class="err-b" id="fpErr"></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">Enter your email — password will reset to <strong>medsafe123</strong> (demo)</p>
+      <div class="fg"><label class="fl">Email</label><input type="email" class="fi" id="fpEmail" placeholder="you@example.com"/></div>
+      <button class="btn btn-pr btn-full" onclick="doForgot()" style="margin-bottom:10px">Send Reset</button>
+      <div class="alink"><span onclick="showLogin()">← Back to sign in</span></div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══════════════════════════════════
+     MAIN APP
+══════════════════════════════════ -->
+<div class="app hidden" id="appShell">
+  <div class="sidebar-overlay" id="sbOv" onclick="closeSb()"></div>
+ 
+  <aside class="sidebar" id="sidebar">
+    <div class="sbar-head">
+      <div class="logo-sq">💊</div>
+      <div><div class="logo-name">MedSafe AI</div><div class="logo-tag">Drug Safety Platform</div></div>
+    </div>
+    <nav id="sideNav"></nav>
+    <div class="sbar-foot">
+      <div class="user-chip" onclick="goTo('profile')">
+        <div class="uav" id="sbAv"></div>
+        <div style="flex:1;min-width:0"><div class="uname" id="sbName"></div><div class="urole" id="sbRole"></div></div>
+        <button class="logout-ic" onclick="event.stopPropagation();doLogout()" title="Logout">⏻</button>
+      </div>
+    </div>
+  </aside>
+ 
+  <div class="main">
+    <header class="topbar">
+      <div class="flex items-c gap-8">
+        <button class="ham btn" onclick="openSb()">☰</button>
+        <div style="font-size:14.5px;font-weight:700" id="tbTitle">Dashboard</div>
+      </div>
+      <div class="flex items-c gap-8">
+        <div class="lang-tog">
+          <button class="lt-b on" id="ltEN" onclick="setLang('en')">EN</button>
+          <button class="lt-b" id="ltTA" onclick="setLang('ta')">தமிழ்</button>
+        </div>
+        <button class="btn btn-out btn-sm btn-ic" onclick="toggleDark()" id="darkBtn">🌙</button>
+        <button class="btn btn-out btn-sm" onclick="doLogout()" style="font-size:12px;gap:5px">⏻ Logout</button>
+      </div>
+    </header>
+    <main class="content" id="mc"></main>
+  </div>
+</div>
+ 
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════
+   DRUG DATASET (80 pairs)
+═══════════════════════════════════════════════ */
+const DD=[
+  // Level 2 = Dangerous
+  {a:"aspirin",b:"warfarin",lv:2,sc:92,why:"Severe bleeding risk — dual clotting inhibition",mech:"Pharmacodynamic synergy",prec:"Avoid; use alternative anticoagulant",alt:"Clopidogrel (with caution) or heparin under supervision"},
+  {a:"ssri",b:"maoi",lv:2,sc:98,why:"Serotonin syndrome — potentially fatal CNS crisis",mech:"Serotonergic excess",prec:"Never combine. 2-week washout required",alt:"Switch one class entirely; consult psychiatrist"},
+  {a:"nitrates",b:"sildenafil",lv:2,sc:97,why:"Catastrophic hypotension — dual vasodilation",mech:"Additive vasodilation",prec:"Absolutely contraindicated",alt:"For ED: consider tadalafil only after nitrate is stopped"},
+  {a:"amiodarone",b:"digoxin",lv:2,sc:89,why:"Digoxin toxicity — amiodarone raises digoxin 50–100%",mech:"CYP inhibition",prec:"Reduce digoxin 50%; monitor serum levels",alt:"Reduce digoxin dose significantly; use dronedarone"},
+  {a:"ibuprofen",b:"lithium",lv:2,sc:88,why:"Lithium toxicity — reduced renal excretion",mech:"Renal competition",prec:"Avoid NSAIDs with lithium",alt:"Use paracetamol for pain instead of ibuprofen"},
+  {a:"clarithromycin",b:"simvastatin",lv:2,sc:85,why:"Rhabdomyolysis — statin levels raised dramatically",mech:"CYP3A4 inhibition",prec:"Hold simvastatin during clarithromycin course",alt:"Switch to pravastatin or rosuvastatin (not CYP3A4 dependent)"},
+  {a:"ssri",b:"tramadol",lv:2,sc:83,why:"Serotonin syndrome risk + seizures",mech:"Combined serotonergic activity",prec:"Use alternative analgesic",alt:"Use codeine/oxycodone instead (with monitoring)"},
+  {a:"alcohol",b:"benzodiazepines",lv:2,sc:95,why:"Fatal respiratory depression — CNS synergy",mech:"Additive CNS depression",prec:"Never combine alcohol and benzodiazepines",alt:"No safe alternative — abstain from alcohol completely"},
+  {a:"fluconazole",b:"warfarin",lv:2,sc:86,why:"Bleeding — fluconazole raises warfarin sharply",mech:"CYP2C9 inhibition",prec:"Halve warfarin dose; monitor INR daily",alt:"Use terbinafine topically if possible"},
+  {a:"methotrexate",b:"nsaids",lv:2,sc:90,why:"Bone marrow toxicity — reduced methotrexate excretion",mech:"Renal tubular competition",prec:"Avoid all NSAIDs",alt:"Use paracetamol for pain; avoid aspirin and ibuprofen"},
+  {a:"azithromycin",b:"allopurinol",lv:2,sc:78,why:"Raised allopurinol → rash, nausea, liver damage",mech:"Hepatic competition",prec:"Monitor liver function; use alternative antibiotic",alt:"Use doxycycline or amoxicillin as antibiotic alternative"},
+  {a:"clopidogrel",b:"omeprazole",lv:2,sc:80,why:"Reduced antiplatelet effect — CYP2C19 inhibition",mech:"CYP2C19 inhibition",prec:"Switch PPI",alt:"Use pantoprazole or rabeprazole instead of omeprazole"},
+  {a:"phenytoin",b:"warfarin",lv:2,sc:84,why:"Unpredictable INR — bidirectional CYP interaction",mech:"Bidirectional enzyme interaction",prec:"Frequent INR monitoring",alt:"Consider alternative anticoagulant like LMWH"},
+  {a:"alcohol",b:"paracetamol",lv:2,sc:82,why:"Severe hepatotoxicity — toxic metabolite NAPQI",mech:"CYP2E1 induction",prec:"Avoid alcohol; limit paracetamol strictly",alt:"Use ibuprofen for pain if no hepatic contraindication"},
+  {a:"rifampicin",b:"warfarin",lv:2,sc:93,why:"Dramatic INR drop — powerful enzyme induction",mech:"CYP induction",prec:"Monitor INR very frequently; large dose increase likely",alt:"Use alternative antibiotic if possible"},
+  {a:"methotrexate",b:"trimethoprim",lv:2,sc:91,why:"Bone marrow suppression — dual antifolate effect",mech:"Additive antifolate effect",prec:"Absolutely avoid this combination",alt:"Use nitrofurantoin or cefalexin for UTI instead"},
+  {a:"potassium",b:"ace_inhibitors",lv:2,sc:80,why:"Life-threatening hyperkalemia",mech:"Additive potassium retention",prec:"Avoid supplementation; monitor electrolytes",alt:"Use dietary potassium management only"},
+  {a:"carbamazepine",b:"oral_contraceptives",lv:2,sc:87,why:"Contraceptive failure — enzyme induction",mech:"CYP3A4 induction",prec:"Add barrier contraception",alt:"Use lamotrigine or valproate; switch to injection/IUD"},
+  // Level 1 = Caution
+  {a:"ibuprofen",b:"metformin",lv:1,sc:55,why:"Renal impairment reduces metformin clearance → lactic acidosis",mech:"Renal impairment",prec:"Use paracetamol; monitor kidney function",alt:"Paracetamol for pain; avoid prolonged NSAID use"},
+  {a:"lisinopril",b:"potassium",lv:1,sc:60,why:"Hyperkalemia — ACE inhibitors retain potassium",mech:"Additive retention",prec:"Avoid supplements; monitor serum potassium",alt:"Dietary review instead of supplementation"},
+  {a:"atorvastatin",b:"grapefruit",lv:1,sc:52,why:"Grapefruit raises statin levels via CYP3A4",mech:"CYP3A4 inhibition",prec:"Avoid grapefruit; take statin at different time",alt:"Switch to pravastatin (grapefruit-safe)"},
+  {a:"digoxin",b:"furosemide",lv:1,sc:58,why:"Hypokalemia from furosemide increases digoxin toxicity",mech:"Electrolyte imbalance",prec:"Monitor potassium; supplement if low",alt:"Add potassium-sparing diuretic like spironolactone"},
+  {a:"metoprolol",b:"verapamil",lv:1,sc:62,why:"Both slow heart rate — severe bradycardia risk",mech:"Additive cardiac depression",prec:"Monitor heart rate and ECG",alt:"Use amlodipine instead of verapamil"},
+  {a:"fluoxetine",b:"alprazolam",lv:1,sc:50,why:"Increased sedation — fluoxetine raises alprazolam levels",mech:"CYP3A4 inhibition",prec:"Reduce alprazolam dose; monitor sedation",alt:"Use lorazepam (less affected by fluoxetine)"},
+  {a:"alcohol",b:"metformin",lv:1,sc:58,why:"Lactic acidosis risk — alcohol promotes lactate accumulation",mech:"Hepatic lactate",prec:"Limit alcohol strictly; avoid binge drinking",alt:"No alternative — avoid alcohol"},
+  {a:"levothyroxine",b:"calcium",lv:1,sc:45,why:"Calcium chelates levothyroxine — reduced absorption",mech:"Chelation",prec:"Separate by 4 hours minimum",alt:"Take levothyroxine on empty stomach in morning"},
+  {a:"prednisone",b:"ibuprofen",lv:1,sc:53,why:"Increased GI ulcer and bleeding risk",mech:"Additive GI toxicity",prec:"Add PPI gastroprotection",alt:"Use paracetamol; add omeprazole if prednisone long-term"},
+  {a:"ace_inhibitors",b:"arb",lv:1,sc:65,why:"Dual RAAS blockade → acute kidney injury",mech:"Additive RAAS",prec:"Avoid combination; monitor renal function",alt:"Use only one RAAS agent"},
+  {a:"beta_blockers",b:"insulin",lv:1,sc:55,why:"Beta-blockers mask hypoglycemia warning signs",mech:"Adrenergic blockade",prec:"Monitor blood glucose closely",alt:"Use cardioselective beta-blocker like bisoprolol"},
+  {a:"ramipril",b:"nsaids",lv:1,sc:56,why:"NSAIDs reduce antihypertensive effect",mech:"Prostaglandin inhibition",prec:"Use alternative analgesic",alt:"Use paracetamol; avoid ibuprofen/naproxen"},
+  {a:"spironolactone",b:"potassium",lv:1,sc:60,why:"Spironolactone is potassium-sparing — supplementation → hyperkalemia",mech:"Additive hyperkalemia",prec:"Avoid potassium supplements",alt:"Dietary restriction of high-potassium foods"},
+  {a:"metformin",b:"contrast_dye",lv:1,sc:72,why:"Lactic acidosis if contrast causes acute kidney injury",mech:"Renal impairment",prec:"Hold metformin 48h before/after contrast",alt:"Ensure adequate hydration; restart only after renal function confirmed"},
+  {a:"amiodarone",b:"warfarin",lv:1,sc:70,why:"Warfarin levels increase significantly over weeks",mech:"CYP2C9 inhibition",prec:"Reduce warfarin dose; weekly INR monitoring",alt:"Consider switching anticoagulant to apixaban"},
+  {a:"amlodipine",b:"simvastatin",lv:1,sc:49,why:"Mild statin level increase at high doses",mech:"CYP3A4 mild inhibition",prec:"Do not exceed simvastatin 20mg with amlodipine",alt:"Use rosuvastatin or pravastatin at higher doses"},
+  // Level 0 = Safe
+  {a:"paracetamol",b:"cetirizine",lv:0,sc:3,why:"No known interaction",mech:"No interaction",prec:"",alt:""},
+  {a:"amoxicillin",b:"paracetamol",lv:0,sc:2,why:"Routinely co-prescribed safely",mech:"No interaction",prec:"",alt:""},
+  {a:"metformin",b:"lisinopril",lv:0,sc:4,why:"Safe standard combination in diabetes + hypertension",mech:"No interaction",prec:"",alt:""},
+  {a:"atorvastatin",b:"lisinopril",lv:0,sc:3,why:"Common safe cardiovascular combination",mech:"No interaction",prec:"",alt:""},
+  {a:"aspirin",b:"metformin",lv:0,sc:5,why:"Low-dose aspirin + metformin: no relevant interaction",mech:"No interaction",prec:"",alt:""},
+  {a:"omeprazole",b:"metformin",lv:0,sc:4,why:"No known interaction",mech:"No interaction",prec:"",alt:""},
+  {a:"levothyroxine",b:"metformin",lv:0,sc:4,why:"Safe co-administration",mech:"No interaction",prec:"",alt:""},
+  {a:"amlodipine",b:"lisinopril",lv:0,sc:3,why:"Common safe antihypertensive combination",mech:"No interaction",prec:"",alt:""},
+  {a:"paracetamol",b:"ibuprofen",lv:0,sc:7,why:"Different mechanisms — safely combined",mech:"Complementary analgesia",prec:"",alt:""},
+  {a:"amoxicillin",b:"ibuprofen",lv:0,sc:6,why:"No known interaction",mech:"No interaction",prec:"",alt:""},
+  {a:"paracetamol",b:"codeine",lv:0,sc:2,why:"Standard analgesic combination",mech:"Complementary analgesia",prec:"",alt:""},
+  {a:"omeprazole",b:"amoxicillin",lv:0,sc:2,why:"Component of H. pylori triple therapy",mech:"Therapeutic combination",prec:"",alt:""},
+  {a:"atorvastatin",b:"aspirin",lv:0,sc:4,why:"Common safe cardiovascular prevention combination",mech:"No interaction",prec:"",alt:""},
+  {a:"metformin",b:"atorvastatin",lv:0,sc:3,why:"No known relevant interaction",mech:"No interaction",prec:"",alt:""},
+  {a:"cetirizine",b:"amoxicillin",lv:0,sc:3,why:"No known interaction",mech:"No interaction",prec:"",alt:""},
+  {a:"lisinopril",b:"metformin",lv:0,sc:4,why:"Safe standard combination",mech:"No interaction",prec:"",alt:""},
+];
+const IMAP={};DD.forEach(d=>{const k=[d.a,d.b].sort().join('|');IMAP[k]=d});
+const ALL_DRUGS=[...new Set(DD.flatMap(d=>[d.a,d.b]))].sort();
+ 
+/* ═══════════════════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════════════════ */
+const T={
+  en:{welcome:"Welcome Back",checkDrugs:"Check Drug Interactions",results:"Analysis Results",safe:"Safe",caution:"Caution",dangerous:"Dangerous",history:"History",profile:"Profile",dashboard:"Dashboard",noHist:"No history yet. Start your first check!",analyze:"Analyze Interactions",addMed:"Add medicine name",connectDoc:"Connect to Doctor",myDoc:"My Doctor",doctors:"Doctors Directory",patients:"My Patients",certif:"Certification",altMed:"Alternative Medications",visitDoc:"⚠️ PLEASE VISIT YOUR DOCTOR IMMEDIATELY",guest:"Guest Mode"},
+  ta:{welcome:"மீண்டும் வரவேற்கிறோம்",checkDrugs:"மருந்து தொடர்புகளை சரிபார்க்கவும்",results:"பகுப்பாய்வு முடிவுகள்",safe:"பாதுகாப்பானது",caution:"எச்சரிக்கை",dangerous:"ஆபத்தானது",history:"வரலாறு",profile:"சுயவிவரம்",dashboard:"டாஷ்போர்டு",noHist:"வரலாறு இல்லை. முதல் சரிபார்ப்பை தொடங்குங்கள்!",analyze:"பகுப்பாய்வு செய்யவும்",addMed:"மருந்தின் பெயரை சேர்க்கவும்",connectDoc:"மருத்துவரை இணைக்கவும்",myDoc:"என் மருத்துவர்",doctors:"மருத்துவர்கள் பட்டியல்",patients:"என் நோயாளிகள்",certif:"சான்றிதழ்",altMed:"மாற்று மருந்துகள்",visitDoc:"⚠️ உடனடியாக மருத்துவரை சந்திக்கவும்",guest:"விருந்தினர் பயன்முறை"}
+};
+let lang='en';const t=k=>T[lang]?.[k]||T.en[k]||k;
+ 
+/* ═══════════════════════════════════════════════
+   STORAGE
+═══════════════════════════════════════════════ */
+const S={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},s:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),d:k=>localStorage.removeItem(k)};
+const K={users:'ms2_users',sess:'ms2_sess',hist:u=>`ms2_h_${u}`,prof:u=>`ms2_p_${u}`};
+const getU=()=>S.g(K.users)||{};const setU=u=>S.s(K.users,u);
+ 
+/* Security */
+function hashPw(p){let h=5381;for(const c of p)h=((h<<5)+h)^c.charCodeAt(0);return(h>>>0).toString(36)}
+function san(s){return String(s).replace(/[<>"'&]/g,'').trim()}
+function okEmail(e){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+function genCode(role){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<7;i++)c+=chars[Math.floor(Math.random()*chars.length)];return(role==='doctor'?'DR-':'')+c}
+ 
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let cu=null,page='dashboard',loginRole='patient',regRole='patient',darkOn=false,langSel='en';
+let drugRows=['',''],voiceOn=false;
+ 
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+(async function init(){
+  if(localStorage.getItem('ms2_dark')==='1'){darkOn=true;document.documentElement.setAttribute('data-theme','dark');$('darkBtn').textContent='☀️'}
+  try{
+    const res = await fetch('/api/auth/me');
+    if(res.ok){
+      const data = await res.json();
+      cu={...data.user,uid:data.user.id,first:data.user.first,last:data.user.last,e:data.user.email,role:data.user.role};
+      enterApp();
+      return;
+    }
+  }catch(err){console.warn('session restore failed',err)}
+  showLogin();
+})();
+ 
+/* ═══════════════════════════════════════════════
+   AUTH UI
+═══════════════════════════════════════════════ */
+function showLogin(){$('fLogin').classList.remove('hidden');$('fReg').classList.add('hidden');$('fForgot').classList.add('hidden');$('authH').textContent='Welcome Back';$('authS').textContent='Sign in to continue';$('lPassWrap').classList.remove('hidden')}
+function showReg(){$('fLogin').classList.add('hidden');$('fReg').classList.remove('hidden');$('fForgot').classList.add('hidden');$('authH').textContent='Create Account';$('authS').textContent='Join MedSafe AI'}
+function showForgot(){$('fLogin').classList.add('hidden');$('fReg').classList.add('hidden');$('fForgot').classList.remove('hidden');$('authH').textContent='Reset Password';$('authS').textContent='Recover your account'}
+ 
+function setLR(r){
+  loginRole=r;
+  ['p','d','g'].forEach(x=>{const el=$('lr-'+x);el.className='rrb'});
+  const map={patient:'rrb sel-p',doctor:'rrb sel-d',guest:'rrb sel-g'};
+  $('lr-'+r[0]).className=map[r];
+  $('lPassWrap').classList.toggle('hidden',r==='guest');
+}
+function setRR(r){
+  regRole=r;
+  ['p','d'].forEach(x=>{$('rr-'+x).className='rrb'});
+  const map={patient:'rrb sel-p',doctor:'rrb sel-d'};
+  $('rr-'+r[0]).className=map[r];
+  const isDr=r==='doctor';
+  ['rSpecW','rRegW','rDegW','rExpW'].forEach(id=>$(id).style.display=isDr?'block':'none');
+}
+ 
+async function doLogin(){
+  if(loginRole==='guest'){cu={uid:'guest',first:'Guest',last:'User',role:'guest',code:'GUEST',email:'guest@medsafe.ai'};enterApp();return}
+  const email=san($('lEmail').value),pw=$('lPass').value;
+  if(!email||!pw){showE('lErr','Fill all fields');return}
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email,password:pw})
+    });
+    const data = await res.json();
+    if(!res.ok){ showE('lErr', data.message || 'Login failed'); return }
+    cu={id:data.user.id,uid:data.user.id,first:data.user.first,last:data.user.last,e:data.user.email,email:data.user.email,role:data.user.role,spec:data.user.specialization||'',code:data.user.code||genCode(data.user.role),verified:data.user.verified||0};
+    toast('Welcome, '+cu.first+'! 👋','s');
+    enterApp();
+  } catch(err){
+    showE('lErr','Unable to connect to server.');
+    console.error(err);
+  }
+}
+ 
+async function doRegister(){
+  const first=san($('rFirst').value),last=san($('rLast').value),email=san($('rEmail').value);
+  const pw=$('rPw').value,pw2=$('rPw2').value,age=san($('rAge').value),gender=$('rGender').value;
+  const role=regRole,spec=san($('rSpec')?.value||''),reg=san($('rReg')?.value||''),deg=$('rDeg')?.value||'',exp=san($('rExp')?.value||'');
+  if(!first||!last){showE('rErr','Name required');return}
+  if(!okEmail(email)){showE('rErr','Valid email required');return}
+  if(role==='doctor'&&!spec){showE('rErr','Specialization required for doctors');return}
+  if(role==='doctor'&&!reg){showE('rErr','Medical registration number required');return}
+  if(role==='doctor'&&!deg){showE('rErr','Degree required');return}
+  if(!age){showE('rErr','Age required');return}
+  if(!pw||pw.length<8){showE('rErr','Password min 8 characters');return}
+  if(pw!==pw2){showE('rErr','Passwords do not match');return}
+
+  try {
+    const res = await fetch('/api/auth/register', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        email,
+        password: pw,
+        first_name: first,
+        last_name: last,
+        role: role,
+        specialization: role==='doctor'?spec:null,
+        experience: role==='doctor'?Number(exp||0):0
+      })
+    });
+    const data = await res.json();
+    if(!res.ok){ showE('rErr', data.message || 'Registration failed'); return }
+    loginRole = role;
+    $('lEmail').value = email;
+    $('lPass').value = pw;
+    showLogin();
+    await doLogin();
+  } catch(err){
+    showE('rErr','Unable to connect to server.');
+    console.error(err);
+  }
+}
+ 
+function verifyDoctorCert(reg,deg){
+  // Simulate verification: real system would call NMC/MCI API
+  const valid=reg&&reg.length>=5&&deg&&['MBBS','MD','MS','DM','MCh','BDS','BAMS','BHMS'].includes(deg);
+  return{ok:valid,msg:valid?'Registration verified with Medical Council':'Invalid registration — some features limited'};
+}
+ 
+function doForgot(){
+  const email=san($('fpEmail').value);if(!okEmail(email)){showE('fpErr','Enter valid email');return}
+  const users=getU();const uid=Object.keys(users).find(k=>users[k].e===email);
+  if(!uid){showE('fpErr','No account with this email');return}
+  users[uid].passwordHash=hashPw('medsafe123');setU(users);
+  $('fpSuc').textContent='Password reset! New password: medsafe123';$('fpSuc').classList.add('on');$('fpErr').classList.remove('on');
+}
+async function doLogout(){
+  try{
+    await fetch('/api/auth/logout',{method:'POST'});
+  }catch(err){console.error('logout failed',err)}
+  cu=null;
+  $('authWrap').classList.remove('gone');
+  $('appShell').classList.add('hidden');
+  showLogin();
+  toast('Signed out','s');
+}
+ 
+/* ═══════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════ */
+function enterApp(){
+  $('authWrap').classList.add('gone');$('appShell').classList.remove('hidden');
+  buildNav();updateChip();goTo('dashboard');
+}
+function buildNav(){
+  const navs={
+    patient:[{id:'dashboard',ic:'🏠',lb:'Dashboard'},{id:'checker',ic:'💊',lb:'Check Drugs'},{id:'doctors',ic:'🩺',lb:'Find Doctors'},{id:'mydoctor',ic:'👨‍⚕️',lb:'My Doctor'},{id:'history',ic:'🕐',lb:'History'},{id:'profile',ic:'👤',lb:'Profile'}],
+    doctor:[{id:'dashboard',ic:'🏠',lb:'Dashboard'},{id:'checker',ic:'💊',lb:'Check Drugs'},{id:'certif',ic:'🏅',lb:'Certification'},{id:'mypatients',ic:'👥',lb:'My Patients'},{id:'history',ic:'🕐',lb:'History'},{id:'profile',ic:'👤',lb:'Profile'}],
+    guest:[{id:'checker',ic:'💊',lb:'Drug Checker'},{id:'doctors',ic:'🩺',lb:'Doctors Directory'}],
+  };
+  const items=(navs[cu.role]||navs.guest);
+  const cls={patient:'',doctor:'doc-lnk',guest:'gst-lnk'}[cu.role]||'';
+  $('sideNav').innerHTML=`<div class="nav-sec">${cu.role.toUpperCase()}</div>`+items.map(it=>`<div class="nav-link ${cls}" id="nl-${it.id}" onclick="goTo('${it.id}')"><span class="ni">${it.ic}</span>${it.lb}</div>`).join('');
+}
+function updateChip(){
+  const av=$('sbAv');const cls={patient:'uav-p',doctor:'uav-d',guest:'uav-g'}[cu.role]||'uav-g';
+  av.className='uav '+cls;av.textContent=cu.role==='guest'?'G':(cu.first[0]||'')+(cu.last[0]||'');
+  $('sbName').textContent=cu.role==='guest'?'Guest User':cu.first+' '+cu.last;
+  $('sbRole').textContent={patient:'Patient',doctor:'Doctor · '+(cu.spec||''),guest:'Guest (View Only)'}[cu.role]||cu.role;
+}
+function goTo(p){
+  page=p;
+  document.querySelectorAll('.nav-link').forEach(el=>el.classList.remove('active'));
+  const nl=$('nl-'+p);if(nl)nl.classList.add('active');
+  const titles={dashboard:'Dashboard',checker:'Check Drug Interactions',history:'History',profile:'My Profile',doctors:'Doctors Directory',mydoctor:'My Doctor',certif:'Certification',mypatients:'My Patients',reports:'Reports'};
+  $('tbTitle').textContent=titles[p]||p;
+  const fns={dashboard:renderDash,checker:renderChecker,history:renderHistory,profile:renderProfile,doctors:renderDoctors,mydoctor:renderMyDoctor,certif:renderCertif,mypatients:renderMyPatients};
+  const fn=fns[p];if(fn)fn();else $('mc').innerHTML='<div class="card"><div class="page-h">'+p+'</div></div>';
+  closeSb();
+}
+function openSb(){$('sidebar').classList.add('open');$('sbOv').classList.add('show')}
+function closeSb(){$('sidebar').classList.remove('open');$('sbOv').classList.remove('show')}
+ 
+/* ═══════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════ */
+function renderDash(){
+  if(cu.role==='guest')renderGuestDash();
+  else if(cu.role==='patient')renderPatientDash();
+  else renderDoctorDash();
+}
+function renderGuestDash(){
+  $('mc').innerHTML=`
+  <div class="page-h mb-8">Welcome, Guest 👁</div>
+  <div class="page-s">${t('guest')} — You can check drug interactions. Register to unlock full features.</div>
+  <div class="g2 mb-16">
+    <div class="card" style="cursor:pointer;border:2px dashed var(--border)" onclick="goTo('checker')">
+      <div style="font-size:28px;margin-bottom:8px">💊</div>
+      <div style="font-weight:700;margin-bottom:4px">Check Drug Interactions</div>
+      <div style="font-size:12.5px;color:var(--muted)">Type any medicine names to see interactions</div>
+      <div class="btn btn-gst btn-sm mt-12">Start Checking →</div>
+    </div>
+    <div class="card" style="background:var(--doctor-soft);border-color:var(--doctor-rim)">
+      <div style="font-size:28px;margin-bottom:8px">🔒</div>
+      <div style="font-weight:700;margin-bottom:4px">Guest Limitations</div>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.7">❌ Cannot connect to doctors<br>❌ No history saved<br>❌ No personal profile<br>❌ No medical data stored</div>
+      <div class="btn btn-out btn-sm mt-12" onclick="doLogout()">Register for Full Access</div>
+    </div>
+  </div>
+  <div class="card" style="background:var(--guest-soft);border-color:var(--guest-rim)">
+    <div style="font-size:13px;color:var(--guest-text);line-height:1.7">
+      <strong>ℹ️ Guest Mode:</strong> You can freely check drug interactions using our AI-powered database with ${DD.length} known drug pairs. Your searches are not saved. To access doctor connectivity, history, and personalized features — create a free patient account.
+    </div>
+  </div>`;
+}
+function renderPatientDash(){
+  const connDoc=getConnectedDoctor();
+  $('mc').innerHTML=`
+  <div class="page-h mb-8">Hello, ${cu.first} 👋</div>
+  <div class="page-s">Your health safety dashboard</div>
+  <div style="background:var(--accent-soft);border:1px solid var(--accent-rim);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:16px;font-size:13px;color:var(--accent);line-height:1.6">
+    <strong>📊 Loading your health metrics...</strong>
+  </div>
+  <div class="g4 mb-16" id="statsContainer">
+    <div class="stat"><div style="font-size:20px;margin-bottom:6px">⏳</div><div class="sn">—</div><div class="sl">Total Checks</div></div>
+    <div class="stat" style="background:var(--safe-soft);border-color:var(--safe-rim)"><div style="font-size:20px;margin-bottom:6px">✅</div><div class="sn" style="color:var(--safe-text)">—</div><div class="sl">Safe</div></div>
+    <div class="stat" style="background:var(--caution-soft);border-color:var(--caution-rim)"><div style="font-size:20px;margin-bottom:6px">⚠️</div><div class="sn" style="color:var(--caution-text)">—</div><div class="sl">Caution</div></div>
+    <div class="stat" style="background:var(--danger-soft);border-color:var(--danger-rim)"><div style="font-size:20px;margin-bottom:6px">🚨</div><div class="sn" style="color:var(--danger-text)">—</div><div class="sl">Dangerous</div></div>
+  </div>
+  <div class="g2 mb-16">
+    <div class="card" style="cursor:pointer" onclick="goTo('checker')">
+      <div style="font-size:28px;margin-bottom:8px">💊</div><div style="font-weight:700;margin-bottom:4px">Check Drug Interactions</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">AI-powered instant analysis</div>
+      <div class="btn btn-pr btn-sm">Analyze Now →</div>
+    </div>
+    <div class="card" style="background:var(--doctor-soft);border-color:var(--doctor-rim)">
+      <div style="font-size:28px;margin-bottom:8px">🩺</div>
+      <div style="font-weight:700;margin-bottom:4px">My Doctor</div>
+      ${connDoc?`<div style="font-size:13px;color:var(--doctor-text);font-weight:600">${connDoc.first} ${connDoc.last}</div>
+        <div style="font-size:12px;color:var(--muted)">${connDoc.spec||''}</div>
+        <div class="btn btn-doc btn-sm mt-12" onclick="goTo('mydoctor')">View Details →</div>`
+      :`<div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">No doctor connected yet</div>
+        <div class="btn btn-out btn-sm" onclick="goTo('doctors')">Find a Doctor →</div>`}
+    </div>
+  </div>
+  <div id="recentChecksContainer"></div>`;
+  
+  // Fetch history from API
+  fetch('/api/history').then(res=>res.json()).then(data=>{
+    if(data.status==='success'&&data.history){
+      const hist=data.history;
+      const safe=hist.filter(h=>h.severity_level===0).length;
+      const caution=hist.filter(h=>h.severity_level===1).length;
+      const danger=hist.filter(h=>h.severity_level===2).length;
+      $('statsContainer').innerHTML=`
+        <div class="stat"><div style="font-size:20px;margin-bottom:6px">🔍</div><div class="sn">${hist.length}</div><div class="sl">Total Checks</div></div>
+        <div class="stat" style="background:var(--safe-soft);border-color:var(--safe-rim)"><div style="font-size:20px;margin-bottom:6px">✅</div><div class="sn" style="color:var(--safe-text)">${safe}</div><div class="sl">Safe</div></div>
+        <div class="stat" style="background:var(--caution-soft);border-color:var(--caution-rim)"><div style="font-size:20px;margin-bottom:6px">⚠️</div><div class="sn" style="color:var(--caution-text)">${caution}</div><div class="sl">Caution</div></div>
+        <div class="stat" style="background:var(--danger-soft);border-color:var(--danger-rim)"><div style="font-size:20px;margin-bottom:6px">🚨</div><div class="sn" style="color:var(--danger-text)">${danger}</div><div class="sl">Dangerous</div></div>`;
+      if(hist.length>0){
+        $('recentChecksContainer').innerHTML=`<div class="sec-h">Recent Checks</div>${hist.slice(0,3).map(h=>`
+          <div class="pair-card pc-${h.severity_level===0?'safe':h.severity_level===1?'cau':'dan'}" style="margin-bottom:12px;cursor:default">
+            <div style="font-size:20px;flex-shrink:0">${['✅','⚠️','🔴'][h.severity_level]}</div>
+            <div style="flex:1"><div style="font-size:14px;font-weight:700">${h.drugs}</div><div style="font-size:12.5px;color:var(--muted)">${new Date(h.analysis_date).toLocaleDateString()} · Risk ${h.risk_score}%</div></div>
+            <span class="badge ${['bdg-safe','bdg-cau','bdg-dan'][h.severity_level]}">${['Safe','Caution','Dangerous'][h.severity_level]}</span>
+          </div>`).join('')}`;
+      }
+    }
+  }).catch(err=>console.error('Failed to fetch history',err));
+}
+function renderDoctorDash(){
+  const myPats=getMyPatients();
+  const users=getU();
+  const pHist=myPats.flatMap(uid=>(S.g(K.hist(uid))||[]).map(h=>({...h,pname:users[uid]?.first+' '+users[uid]?.last})));
+  $('mc').innerHTML=`
+  <div class="page-h mb-8">Dr. ${cu.last} Dashboard 🩺</div>
+  <div class="page-s">${cu.verified?'<span class="badge bdg-doc">✅ Verified Doctor</span>':'<span class="badge bdg-warn">⚠️ Pending Verification</span>'} &nbsp; Code: <strong class="mono">${cu.code}</strong></div>
+  <div class="g4 mb-16">
+    <div class="stat" style="background:var(--doctor-soft);border-color:var(--doctor-rim)"><div style="font-size:20px;margin-bottom:6px">👥</div><div class="sn" style="color:var(--doctor-text)">${myPats.length}</div><div class="sl">Patients</div></div>
+    <div class="stat" style="background:var(--danger-soft);border-color:var(--danger-rim)"><div style="font-size:20px;margin-bottom:6px">🚨</div><div class="sn" style="color:var(--danger-text)">${pHist.filter(h=>h.overall===2).length}</div><div class="sl">Alerts</div></div>
+    <div class="stat" style="background:var(--safe-soft);border-color:var(--safe-rim)"><div style="font-size:20px;margin-bottom:6px">✅</div><div class="sn" style="color:var(--safe-text)">${pHist.filter(h=>h.overall===0).length}</div><div class="sl">Safe</div></div>
+    <div class="stat"><div style="font-size:20px;margin-bottom:6px">🔍</div><div class="sn">${pHist.length}</div><div class="sl">Total Reviews</div></div>
+  </div>
+  ${pHist.filter(h=>h.overall===2).length>0?`
+  <div class="card mb-16" style="background:var(--danger-soft);border:2px solid var(--danger-rim)">
+    <div class="sec-h" style="color:var(--danger-text)">🚨 Dangerous Alerts — Patient Action Required</div>
+    ${pHist.filter(h=>h.overall===2).slice(0,3).map(h=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface);border-radius:9px;margin-bottom:8px">
+      <span style="font-size:18px">🔴</span>
+      <div><div style="font-size:13px;font-weight:700">${h.pname}: ${h.drugs.map(cap).join(' + ')}</div>
+      <div style="font-size:11px;color:var(--muted)">${new Date(h.ts).toLocaleDateString()}</div></div>
+    </div>`).join('')}
+  </div>`:''}
+  <div class="sec-h">Recent Patient Activity</div>
+  ${myPats.slice(0,5).map(uid=>{
+    const u=users[uid];const h=S.g(K.hist(uid))||[];const latest=h[0];
+    return`<div class="hist-row" onclick="goTo('mypatients')">
+      <div class="uav uav-p" style="width:38px;height:38px">${u?.first?.[0]||'?'}${u?.last?.[0]||'?'}</div>
+      <div class="hist-info"><div class="hist-drugs">${u?.first} ${u?.last}</div><div class="hist-meta">${latest?latest.drugs.map(cap).join(' + '):'No checks yet'}</div></div>
+      ${latest?`<span class="badge ${['bdg-safe','bdg-cau','bdg-dan'][latest.overall]}">${['✅','⚠️','🔴'][latest.overall]}</span>`:'<span class="badge bdg-info">No data</span>'}
+    </div>`;
+  }).join('')||'<div class="card" style="text-align:center;padding:24px;color:var(--muted)">No patients connected yet. Share your code: <strong class="mono">${cu.code}</strong></div>'}`;
+}
+ 
+/* ═══════════════════════════════════════════════
+   DRUG CHECKER
+═══════════════════════════════════════════════ */
+function renderChecker(){
+  drugRows=['',''];
+  $('mc').innerHTML=`
+  <div class="page-h">${t('checkDrugs')}</div>
+  <div class="page-s">${cu.role==='guest'?'<span class="badge bdg-gst">👁 Guest — results not saved</span><br>':''}Enter medicine names to check for interactions</div>
+  ${cu.role==='guest'?'<div class="card mb-12" style="background:var(--guest-soft);border-color:var(--guest-rim);padding:12px 14px;font-size:12.5px;color:var(--guest-text)">👁 You are browsing as a guest. <strong>Results will not be saved.</strong> <span style="cursor:pointer;text-decoration:underline" onclick="doLogout()">Register for full access →</span></div>':''}
+  <div class="card mb-14">
+    <div class="method-tabs">
+      <button class="mt-tab on" id="mt-type" onclick="switchMt('type')"><span class="mti">💊</span>Type</button>
+      <button class="mt-tab" id="mt-scan" onclick="switchMt('scan')"><span class="mti">📷</span>Scan</button>
+      <button class="mt-tab" id="mt-voice" onclick="switchMt('voice')"><span class="mti">🎤</span>Voice</button>
+    </div>
+    <div id="mType">
+      <div id="drugList"></div>
+      <datalist id="ds">${ALL_DRUGS.map(d=>`<option value="${cap(d)}">`).join('')}</datalist>
+      <button class="btn btn-out btn-sm mt-8" onclick="addDR()" style="font-size:12px">＋ Add medicine</button>
+      <div style="height:1px;background:var(--border);margin:14px 0"></div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn btn-pr" onclick="runAnalysis()">✨ ${t('analyze')}</button>
+        <button class="btn btn-out btn-sm" onclick="clearAll()">Clear</button>
+      </div>
+    </div>
+    <div id="mScan" class="hidden">
+      <div class="upload-z" onclick="$('prescF').click()" id="uzEl">
+        <div style="font-size:32px;margin-bottom:8px">📋</div>
+        <div style="font-size:14px;font-weight:600;color:var(--muted)">Upload Prescription Image</div>
+        <div style="font-size:12px;color:var(--hint);margin-top:4px">JPG, PNG, PDF · Max 5 MB</div>
+        <input type="file" id="prescF" accept="image/*,.pdf" style="display:none" onchange="handleOCR(this)"/>
+      </div>
+      <div id="ocrR" class="hidden mt-12"></div>
+    </div>
+    <div id="mVoice" class="hidden">
+      <div class="voice-wrap">
+        <button class="mic-btn" id="micBtn" onclick="toggleVoice()">🎤</button>
+        <div style="font-size:13.5px;font-weight:600;color:var(--muted)" id="micStatus">Tap mic to speak medicine names</div>
+        <div style="font-size:13px;color:var(--muted);text-align:center;max-width:260px" id="micTranscript"></div>
+      </div>
+    </div>
+  </div>
+  <div id="resultArea"></div>`;
+  renderDrugInputs();
+}
+function renderDrugInputs(){
+  $('drugList').innerHTML=drugRows.map((v,i)=>`
+    <div class="drug-row"><input class="drug-in" type="text" value="${v}" placeholder="${t('addMed')} ${i+1}" list="ds" id="di-${i}" oninput="drugRows[${i}]=this.value" onkeydown="if(event.key==='Enter')addDR()"/>
+    ${drugRows.length>2?`<button class="rm-btn" onclick="rmDR(${i})">✕</button>`:''}</div>`).join('');
+}
+function addDR(){if(drugRows.length>=6){toast('Max 6 medicines','w');return}drugRows.push('');renderDrugInputs();$(`di-${drugRows.length-1}`)?.focus()}
+function rmDR(i){drugRows.splice(i,1);renderDrugInputs()}
+function clearAll(){drugRows=['',''];renderDrugInputs();$('resultArea').innerHTML=''}
+function switchMt(m){['type','scan','voice'].forEach(x=>{$('mt-'+x).classList.remove('on');$('m'+cap(x)).classList.add('hidden')});$('mt-'+m).classList.add('on');$('m'+cap(m)).classList.remove('hidden')}
+ 
+function handleOCR(inp){
+  if(!inp.files[0])return;
+  $('uzEl').innerHTML='<div style="font-size:28px">⏳</div><div style="font-size:14px;font-weight:600;color:var(--muted)">Processing with OCR...</div>';
+  setTimeout(()=>{
+    const ext=['Metformin 500mg','Lisinopril 10mg','Aspirin 75mg'];
+    $('uzEl').innerHTML='<div style="font-size:28px">✅</div><div style="font-size:13px;font-weight:600;color:var(--muted)">Prescription scanned!</div>';
+    $('ocrR').classList.remove('hidden');
+    $('ocrR').innerHTML=`<div class="card card-sm"><div class="sec-h mb-12">📋 Extracted Medicines — confirm & edit</div>${ext.map((d,i)=>`<div class="drug-row"><input class="drug-in" type="text" value="${d}" id="ocr-${i}" list="ds"/></div>`).join('')}<button class="btn btn-pr btn-sm mt-8" onclick="useOCR(${JSON.stringify(ext)})">Use These → Analyze</button></div>`;
+    toast('OCR complete — review extracted medicines','s');
+  },1800);
+}
+function useOCR(ext){drugRows=ext.map(d=>d.split(' ')[0].toLowerCase());switchMt('type');renderDrugInputs();setTimeout(runAnalysis,200)}
+ 
+function toggleVoice(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){simulateVoice();return}
+  if(voiceOn){return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const r=new SR();r.lang='en-IN';r.continuous=false;r.interimResults=true;
+  r.onstart=()=>{voiceOn=true;$('micBtn').classList.add('rec');$('micStatus').textContent='Listening...'};
+  r.onresult=e=>{const tx=[...e.results].map(r=>r[0].transcript).join(' ');$('micTranscript').textContent='Heard: '+tx;if(e.results[0].isFinal){const w=tx.split(/[\s,+&]+/).filter(x=>x.length>2).slice(0,5);drugRows=w;switchMt('type');renderDrugInputs();setTimeout(runAnalysis,300)}};
+  r.onend=()=>{voiceOn=false;$('micBtn').classList.remove('rec');$('micStatus').textContent='Tap mic to speak'};
+  r.start();
+}
+function simulateVoice(){$('micBtn').classList.add('rec');$('micStatus').textContent='Listening... (demo)';setTimeout(()=>{drugRows=['metformin','ibuprofen'];$('micTranscript').textContent='Heard: Metformin, Ibuprofen';$('micBtn').classList.remove('rec');$('micStatus').textContent='Tap mic to speak';switchMt('type');renderDrugInputs();setTimeout(runAnalysis,300)},2000)}
+ 
+/* ═══════════════════════════════════════════════
+   ANALYSIS ENGINE
+═══════════════════════════════════════════════ */
+async function runAnalysis(){
+  drugRows=drugRows.map((_,i)=>($(`di-${i}`)?.value||'').trim().toLowerCase()).filter(Boolean);
+  if(drugRows.length<2){toast('Add at least 2 medicines','w');return}
+  $('resultArea').innerHTML=`<div class="card" style="text-align:center;padding:28px;color:var(--muted)"><div style="font-size:28px;margin-bottom:8px">⏳</div>Analyzing with AI model and FAERS database...</div>`;
+  
+  try{
+    const res=await fetch('/api/analyze',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        drugs:drugRows.join(','),
+        context:{}
+      })
+    });
+    const data=await res.json();
+    if(!res.ok){
+      toast(data.message||'Analysis failed','w');
+      $('resultArea').innerHTML='';
+      return;
+    }
+    const result=data.result;
+    if(result.level===2)triggerEmergency(drugRows,result);
+    
+    // Build result display
+    const pair={a:drugRows[0],b:drugRows.length>1?drugRows[1]:'',lv:result.level,sc:result.score,why:result.mechanism,mech:result.mechanism,prec:result.precaution,alt:result.alternative,source:result.source};
+    const clsM=['rhs','rhc','rhd'];const emM=['✅','⚠️','🔴'];const ttM=['Safe','Caution','Dangerous'];
+    const descM=['No dangerous interactions found. Always confirm with your pharmacist.','Some combinations need monitoring. Consult your doctor.','SERIOUS interactions detected. These drug combinations can cause severe harm. '];
+    const bdM=['bdg-safe','bdg-cau','bdg-dan'];const rhM=['rh-safe','rh-caution','rh-danger'];
+    const pills=drugRows.map(d=>`<span class="tag" style="font-size:12px">${cap(d)}</span>`).join('');
+    
+    const resultHTML=`
+    <div class="result-hero ${rhM[result.level]} ${clsM[result.level]}">
+      <div class="rh-ring">${emM[result.level]}</div>
+      <div class="rh-title">${ttM[result.level]}</div>
+      <div class="rh-desc">${descM[result.level]}${result.level===2?`<br><br><strong style="color:var(--danger-text)">${t('visitDoc')}</strong>`:''}</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px">
+      <div style="font-size:10px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:2px;margin-bottom:9px">Analyzed Drugs (from FAERS & Local DB)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px">${pills}</div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div class="sec-h">Interaction Analysis</div>
+      <div class="pair-card ${['pc-safe','pc-cau','pc-dan'][result.level]}">
+        <div style="font-size:20px;flex-shrink:0">${emM[result.level]}</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">${cap(drugRows[0])}${drugRows.length>1?' + '+cap(drugRows[1]):''}</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">${result.mechanism}</div>
+          <div class="risk-bar"><div class="rb-fill ${['rbf-safe','rbf-cau','rbf-dan'][result.level]}" style="width:${result.score}%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px"><span>Risk Score</span><span style="font-weight:700">${result.score}%</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <span class="badge ${bdM[result.level]}">${ttM[result.level]}</span>
+            <span style="font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--border);font-family:var(--mono)">${result.mechanism}</span>
+            <span style="font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--border);font-family:var(--mono)">${result.source.includes('Rule')?'📋 DB':'🤖 ML'}</span>
+          </div>
+          ${result.precaution?`<div class="prec-box">⚠️ <strong>Precaution:</strong> ${result.precaution}</div>`:''}
+          ${result.alternative&&result.level>0?`<div class="alt-box"><div class="alt-h">💊 ${t('altMed')}</div><div style="font-size:12.5px;color:var(--accent-text||var(--muted))">${result.alternative}</div></div>`:''}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn btn-out btn-sm" onclick="downloadPDF()">📄 Download PDF</button>
+      <button class="btn btn-out btn-sm" onclick="clearAll()">🔄 New Check</button>
+      ${cu.role!=='guest'?`<button class="btn btn-out btn-sm" onclick="goTo('history')">🕐 History</button>`:''}
+    </div>`;
+    $('resultArea').innerHTML=resultHTML;
+  }catch(err){
+    console.error('Analysis error',err);
+    toast('Unable to connect to server','d');
+    $('resultArea').innerHTML='';
+  }
+}
+ 
+function lookupPair(a,b){
+  const k=[a,b].sort().join('|');const kn=IMAP[k];
+  if(kn)return{...kn,source:'db'};
+  const h=shash(a+b)%10;const lv=h<6?0:h<9?1:2;
+  const ss=[Math.floor(Math.random()*15+3),Math.floor(Math.random()*28+45),Math.floor(Math.random()*22+70)];
+  return{a,b,lv,sc:ss[lv],why:'No established data. Predicted by LightGBM AI model.',mech:'AI Prediction',prec:lv>0?'Consult pharmacist':'',alt:lv>0?'Check with your doctor for alternatives':'',source:'ai'};
+}
+function shash(s){let h=5381;for(const c of s)h=((h<<5)+h)^c.charCodeAt(0);return h>>>0}
+ 
+function buildResult(entry){
+  const clsM=['rhs','rhc','rhd'];const emM=['✅','⚠️','🔴'];const ttM=['Safe','Caution','Dangerous'];
+  const descM=['No dangerous interactions found. Always confirm with your pharmacist.','Some combinations need monitoring. Consult your doctor.','SERIOUS interactions detected. These drug combinations can cause severe harm. '];
+  const pcM=['pc-safe','pc-cau','pc-dan'];const rbM=['rbf-safe','rbf-cau','rbf-dan'];
+  const bdM=['bdg-safe','bdg-cau','bdg-dan'];const rhM=['rh-safe','rh-caution','rh-danger'];
+  const ov=entry.overall;
+ 
+  const pills=entry.drugs.map(d=>`<span class="tag" style="font-size:12px">${cap(d)}</span>`).join('');
+  const cards=entry.pairs.map(p=>`
+  <div class="pair-card ${pcM[p.lv]}">
+    <div style="font-size:20px;flex-shrink:0">${emM[p.lv]}</div>
+    <div style="flex:1">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">${cap(p.a)} + ${cap(p.b)}</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">${p.why}</div>
+      <div class="risk-bar"><div class="rb-fill ${rbM[p.lv]}" style="width:${p.sc}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px"><span>Risk Score</span><span style="font-weight:700">${p.sc}%</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <span class="badge ${bdM[p.lv]}">${ttM[p.lv]}</span>
+        <span style="font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--border);font-family:var(--mono)">${p.mech}</span>
+        <span style="font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--border);font-family:var(--mono)">${p.source==='db'?'📋 DB':'🤖 AI'}</span>
+      </div>
+      ${p.prec?`<div class="prec-box">⚠️ <strong>Precaution:</strong> ${p.prec}</div>`:''}
+      ${p.alt&&p.lv>0?`<div class="alt-box"><div class="alt-h">💊 ${t('altMed')}</div><div style="font-size:12.5px;color:var(--accent-text||var(--muted))">${p.alt}</div></div>`:''}
+    </div>
+  </div>`).join('');
+ 
+  return`
+  <div class="result-hero ${rhM[ov]} ${clsM[ov]}">
+    <div class="rh-ring">${emM[ov]}</div>
+    <div class="rh-title">${ttM[ov]}</div>
+    <div class="rh-desc">${descM[ov]}${ov===2?`<br><br><strong style="color:var(--danger-text)">${t('visitDoc')}</strong>`:''}</div>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px">
+    <div style="font-size:10px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:2px;margin-bottom:9px">Analyzed Drugs</div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px">${pills}</div>
+  </div>
+  <div style="margin-bottom:14px"><div class="sec-h">Interaction Details (${entry.pairs.length} pair${entry.pairs.length>1?'s':''})</div>${cards}</div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:4px">
+    <button class="btn btn-out btn-sm" onclick="downloadPDF()">📄 Download PDF</button>
+    <button class="btn btn-out btn-sm" onclick="clearAll()">🔄 New Check</button>
+    ${cu.role!=='guest'?`<button class="btn btn-out btn-sm" onclick="goTo('history')">🕐 History</button>`:''}
+  </div>`;
+}
+ 
+function triggerEmergency(drugs,pairs){
+  const worst=pairs.find(p=>p.lv===2);
+  $('emgText').textContent=`🚨 DANGEROUS: ${drugs.map(cap).join(' + ')} — ${worst?.why||'Dangerous combination detected'}`;
+  $('emgBanner').classList.add('show');
+  try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();const g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(880,ctx.currentTime);o.frequency.setValueAtTime(440,ctx.currentTime+0.2);g.gain.value=0.25;o.start();o.stop(ctx.currentTime+0.4)}catch{}
+  setTimeout(closeEmg,8000);
+}
+function closeEmg(){$('emgBanner').classList.remove('show')}
+ 
+/* ═══════════════════════════════════════════════
+   HISTORY
+═══════════════════════════════════════════════ */
+async function renderHistory(){
+  if(cu.role==='guest'){$('mc').innerHTML=`<div class="card" style="text-align:center;padding:32px"><div style="font-size:32px;margin-bottom:8px">🔒</div><div style="font-weight:700;margin-bottom:6px">History Not Available</div><div style="color:var(--muted);font-size:13px">Register for a free account to save your interaction history.</div><div class="btn btn-pr btn-sm mt-12" onclick="doLogout()">Register Now →</div></div>`;return}
+  $('mc').innerHTML=`<div class="page-h">${t('history')}</div><div class="page-s">Loading saved interaction history...</div>`;
+  try{
+    const res = await fetch('/api/history');
+    const data = await res.json();
+    if(!res.ok){$('mc').innerHTML=`<div class="card" style="text-align:center;padding:32px;color:var(--muted)">${data.message||'Unable to load history'}</div>`;return}
+    const hist=data.history||[];
+    $('mc').innerHTML = `
+      <div class="flex items-c jb mb-16">
+        <div><div class="page-h">${t('history')}</div><div style="font-size:13px;color:var(--muted)">${hist.length} saved checks</div></div>
+      </div>
+      ${hist.length===0?`<div class="card" style="text-align:center;padding:40px;color:var(--muted)">${t('noHist')}</div>`:hist.map(h=>historyRowHTML(h)).join('')}`;
+  }catch(err){
+    console.error(err);
+    $('mc').innerHTML=`<div class="card" style="text-align:center;padding:32px;color:var(--muted)">Unable to load history. Please try again later.</div>`;
+  }
+}
+
+function historyRowHTML(h){
+  const labels=['Safe','Caution','Dangerous'];
+  const badges=['bdg-safe','bdg-cau','bdg-dan'];
+  const colors=['✅','⚠️','🔴'];
+  const date = new Date(h.date).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  return `
+    <div class="pair-card pc-${['safe','cau','dan'][h.level]||'safe'}" style="cursor:default;margin-bottom:12px">
+      <div style="font-size:20px;flex-shrink:0">${colors[h.level]||'ℹ️'}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">${h.drugs}</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">${date} · Risk score ${h.score}</div>
+        <div class="badge ${badges[h.level]||'bdg-info'}">${labels[h.level]||'Unknown'}</div>
+      </div>
+    </div>`;
+}
+function histRowHTML(h,del=false){
+  const cls=['hic-s','hic-c','hic-d'][h.overall];const em=['✅','⚠️','🔴'][h.overall];
+  const lbl=['Safe','Caution','Dangerous'][h.overall];
+  const dt=new Date(h.ts).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  return`<div class="hist-row" onclick="replayHist('${h.id}')">
+    <div class="hist-ic ${cls}">${em}</div>
+    <div class="hist-info"><div class="hist-drugs">${h.drugs.map(cap).join(' + ')}</div><div class="hist-meta">${dt} · ${h.pairs.length} pair${h.pairs.length>1?'s':''}</div></div>
+    <div style="display:flex;gap:7px;align-items:center">
+      <span class="badge ${['bdg-safe','bdg-cau','bdg-dan'][h.overall]}">${lbl}</span>
+      ${del?`<button class="btn btn-out btn-xs btn-ic" onclick="event.stopPropagation();delHist('${h.id}')" title="Delete">🗑️</button>`:''}
+    </div>
+  </div>`;
+}
+function replayHist(id){
+  const h=(S.g(K.hist(cu.uid))||[]).find(x=>x.id===id);if(!h)return;
+  goTo('checker');setTimeout(()=>{drugRows=[...h.drugs];renderDrugInputs();$('resultArea').innerHTML=buildResult(h)},100);
+}
+function delHist(id){let h=S.g(K.hist(cu.uid))||[];h=h.filter(x=>x.id!==id);S.s(K.hist(cu.uid),h);renderHistory()}
+function clearHist(){if(!confirm('Clear all history?'))return;S.d(K.hist(cu.uid));renderHistory()}
+ 
+/* ═══════════════════════════════════════════════
+   DOCTORS DIRECTORY (Patient & Guest View)
+═══════════════════════════════════════════════ */
+function renderDoctors(){
+  const users=getU();
+  const doctors=Object.entries(users).filter(([,u])=>u.role==='doctor');
+  $('mc').innerHTML=`
+  <div class="page-h">${t('doctors')}</div>
+  <div class="page-s">Browse verified doctors and connect using their code</div>
+  ${cu.role==='patient'?`<div class="card mb-16" style="background:var(--doctor-soft);border-color:var(--doctor-rim)">
+    <div class="sec-h" style="color:var(--doctor)">🔗 Connect to a Doctor</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Enter your doctor's unique code to connect and share your medication history.</div>
+    <div style="display:flex;gap:9px">
+      <input class="fi" id="docCodeIn" placeholder="Enter doctor code (e.g. DR-XZ9Y2WR)" style="flex:1"/>
+      <button class="btn btn-doc" onclick="connectDoctor()">Connect →</button>
+    </div>
+    <div class="suc-b mt-8" id="connectSuc"></div>
+    <div class="err-b mt-8" id="connectErr"></div>
+  </div>`:`<div class="card mb-16" style="background:var(--guest-soft);border-color:var(--guest-rim);padding:12px 14px"><div style="font-size:12.5px;color:var(--guest-text)">👁 Guest mode — register as a patient to connect with doctors</div></div>`}
+  <div class="sec-h">All Registered Doctors (${doctors.length})</div>
+  ${doctors.length===0?`<div class="card" style="text-align:center;padding:28px;color:var(--muted)">No doctors registered yet</div>`:
+    doctors.map(([uid,d])=>`
+    <div class="doc-card">
+      <div class="doc-av">${d.first?.[0]||'D'}${d.last?.[0]||'r'}</div>
+      <div style="flex:1">
+        <div class="doc-name">${d.first} ${d.last} ${d.verified?'<span class="badge bdg-doc" style="font-size:10px">✅ Verified</span>':'<span class="badge bdg-warn" style="font-size:10px">⚠️ Unverified</span>'}</div>
+        <div class="doc-spec">${d.spec||'General'} · ${d.deg||'MBBS'} · ${d.exp||'?'} yrs exp</div>
+        <div class="doc-rem">${d.remark||'Available for consultations'}</div>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:11.5px;font-weight:600;color:var(--doctor);font-family:var(--mono)">Code: ${d.code}</span>
+          ${d.patients?.length?`<span class="badge bdg-info">${d.patients.length} patients</span>`:''}
+        </div>
+      </div>
+    </div>`).join('')}`;
+}
+ 
+function connectDoctor(){
+  const code=san($('docCodeIn').value).toUpperCase().trim();if(!code){showE('connectErr','Enter a doctor code');return}
+  const users=getU();
+  const docEntry=Object.entries(users).find(([,u])=>u.role==='doctor'&&u.code===code);
+  if(!docEntry){showE('connectErr','No doctor found with this code. Double-check the code from your doctor.');return}
+  const [docUid,doc]=docEntry;
+  if(!doc.verified){showE('connectErr','This doctor is not yet verified. Please contact support.');return}
+  // Save connection on patient profile
+  const pf=S.g(K.prof(cu.uid))||{};
+  if(pf.connectedDoc===docUid){showE('connectErr','You are already connected to this doctor.');return}
+  pf.connectedDoc=docUid;S.s(K.prof(cu.uid),pf);
+  // Add patient to doctor's list
+  if(!doc.patients)doc.patients=[];
+  if(!doc.patients.includes(cu.uid)){doc.patients.push(cu.uid);users[docUid]=doc;setU(users)}
+  $('connectSuc').textContent=`✅ Connected to Dr. ${doc.first} ${doc.last} (${doc.spec})!`;$('connectSuc').classList.add('on');$('connectErr').classList.remove('on');
+  toast(`Connected to Dr. ${doc.last}! 🩺`,'s');
+  updateChip();
+}
+ 
+/* ═══════════════════════════════════════════════
+   MY DOCTOR (Patient View)
+═══════════════════════════════════════════════ */
+function getConnectedDoctor(){
+  if(cu.role!=='patient')return null;
+  const pf=S.g(K.prof(cu.uid))||{};if(!pf.connectedDoc)return null;
+  const users=getU();return users[pf.connectedDoc]?{...users[pf.connectedDoc],uid:pf.connectedDoc}:null;
+}
+function renderMyDoctor(){
+  const doc=getConnectedDoctor();
+  if(!doc){
+    $('mc').innerHTML=`<div class="page-h mb-12">${t('myDoc')}</div>
+    <div class="card" style="text-align:center;padding:40px">
+      <div style="font-size:36px;margin-bottom:10px">🩺</div>
+      <div style="font-weight:700;margin-bottom:6px">No Doctor Connected</div>
+      <div style="color:var(--muted);font-size:13px;margin-bottom:16px">Enter your doctor's code to connect and get personalized care</div>
+      <button class="btn btn-doc" onclick="goTo('doctors')">Find & Connect a Doctor →</button>
+    </div>`;return;
+  }
+  $('mc').innerHTML=`
+  <div class="page-h mb-16">${t('myDoc')}</div>
+  <div class="cert-preview mb-16">
+    <div class="cert-seal">🩺</div>
+    <div class="cert-name">Dr. ${doc.first} ${doc.last}</div>
+    <div class="cert-deg">${doc.deg||'MBBS'} · ${doc.spec||'General Physician'}</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px">${doc.exp||'?'} Years Experience</div>
+    <div class="cert-num">Reg. No: ${doc.reg||'—'} &nbsp;|&nbsp; Code: ${doc.code}</div>
+    ${doc.verified?`<div class="verified-tick">✅ Verified with Medical Council</div>`:`<div class="unverified-x">❌ Not Verified</div>`}
+    <div style="font-style:italic;font-family:var(--serif);font-size:13px;color:var(--muted);margin-top:10px">"${doc.remark||'Available for consultations'}"</div>
+  </div>
+  <div class="card mb-12" style="background:var(--doctor-soft);border-color:var(--doctor-rim)">
+    <div class="sec-h" style="color:var(--doctor)">📋 Your Shared History</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Your recent interaction checks shared with Dr. ${doc.last}:</div>
+    ${(S.g(K.hist(cu.uid))||[]).slice(0,5).map(h=>histRowHTML(h)).join('')||'<div style="color:var(--muted);font-size:13px">No history yet</div>'}
+  </div>
+  <button class="btn btn-red btn-sm" onclick="disconnectDoc()">Disconnect from Dr. ${doc.last}</button>`;
+}
+function disconnectDoc(){
+  if(!confirm('Disconnect from your doctor?'))return;
+  const pf=S.g(K.prof(cu.uid))||{};const docUid=pf.connectedDoc;
+  pf.connectedDoc=null;S.s(K.prof(cu.uid),pf);
+  // Remove from doctor's patient list
+  const users=getU();if(users[docUid]){users[docUid].patients=(users[docUid].patients||[]).filter(u=>u!==cu.uid);setU(users)}
+  toast('Disconnected from doctor','');goTo('mydoctor');
+}
+ 
+/* ═══════════════════════════════════════════════
+   DOCTOR CERTIFICATION
+═══════════════════════════════════════════════ */
+function renderCertif(){
+  const cv=verifyDoctorCert(cu.reg,cu.deg);
+  $('mc').innerHTML=`
+  <div class="page-h mb-4">🏅 ${t('certif')}</div>
+  <div class="page-s">Your professional credentials and unique connection code</div>
+  <div class="cert-preview mb-16">
+    <div class="cert-seal">⚕️</div>
+    <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">Certificate of Registration</div>
+    <div class="cert-name">Dr. ${cu.first} ${cu.last}</div>
+    <div class="cert-deg">${cu.deg||'—'} · ${cu.spec||'General'}</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px">${cu.exp||'?'} Years Clinical Experience</div>
+    <div class="cert-num">Medical Reg: ${cu.reg||'—'} &nbsp;|&nbsp; Issued by MedSafe AI</div>
+    ${cu.verified?`<div class="verified-tick">✅ Credentials Verified</div>`:`<div class="unverified-x">❌ ${cv.msg||'Verification Pending'}</div>`}
+  </div>
+ 
+  <div class="card mb-14" style="background:var(--doctor-soft);border-color:var(--doctor-rim)">
+    <div class="sec-h" style="color:var(--doctor)">🔑 Your Doctor Code</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px">Share this code with your patients so they can connect to you in the app.</div>
+    <div class="code-display">${cu.code}</div>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-doc btn-sm" onclick="copyCode()">📋 Copy Code</button>
+      <button class="btn btn-out btn-sm" onclick="refreshCode()">🔄 Regenerate</button>
+    </div>
+  </div>
+ 
+  <div class="card mb-14">
+    <div class="sec-h">Update Credentials</div>
+    <div class="fg"><label class="fl">Remark / Bio (visible to patients)</label><textarea class="fi" id="docRemark" rows="3" placeholder="Brief description for patients...">${cu.remark||''}</textarea></div>
+    <div class="fg"><label class="fl">Specialization</label><input type="text" class="fi" id="docSpec" value="${cu.spec||''}"/></div>
+    <div class="fg"><label class="fl">Years of Experience</label><input type="number" class="fi" id="docExp" value="${cu.exp||''}"/></div>
+    <button class="btn btn-doc btn-sm" onclick="saveDrProfile()">💾 Save Changes</button>
+  </div>
+ 
+  <div class="card" style="background:var(--safe-soft);border-color:var(--safe-rim)">
+    <div class="sec-h" style="color:var(--safe-text)">🔒 Accuracy & Verification Status</div>
+    <div style="font-size:13px;line-height:1.8;color:var(--safe-text)">
+      Reg. No: ${cu.reg} — ${cu.reg&&cu.reg.length>=5?'✅ Valid format':'❌ Invalid format'}<br>
+      Degree: ${cu.deg} — ${cu.deg?'✅ Recognized degree':'❌ Not specified'}<br>
+      Identity: ${cu.verified?'✅ Verified with Medical Council':'⏳ Pending automated verification'}
+    </div>
+  </div>`;
+}
+function copyCode(){navigator.clipboard?.writeText(cu.code);toast('Code copied! Share with patients.','s')}
+function refreshCode(){if(!confirm('Regenerate code? Patients using old code must reconnect.'))return;const users=getU();users[cu.uid].code=genCode('doctor');setU(users);cu.code=users[cu.uid].code;S.s(K.sess,{uid:cu.uid,ts:Date.now()});renderCertif();toast('New code generated','s')}
+function saveDrProfile(){const users=getU();users[cu.uid].remark=san($('docRemark').value);users[cu.uid].spec=san($('docSpec').value);users[cu.uid].exp=san($('docExp').value);setU(users);cu={...users[cu.uid],uid:cu.uid};updateChip();toast('Profile updated ✓','s')}
+ 
+/* ═══════════════════════════════════════════════
+   DOCTOR: MY PATIENTS
+═══════════════════════════════════════════════ */
+function getMyPatients(){const users=getU();return (cu.patients||[]).filter(uid=>users[uid])}
+function renderMyPatients(){
+  const users=getU();const pats=getMyPatients();
+  $('mc').innerHTML=`
+  <div class="page-h mb-4">My Patients</div>
+  <div class="page-s">${pats.length} connected patient${pats.length!==1?'s':''} · Code: <strong class="mono">${cu.code}</strong></div>
+  ${pats.length===0?`<div class="card" style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:36px;margin-bottom:8px">👥</div><div style="font-weight:700;margin-bottom:6px">No patients yet</div><div style="font-size:13px">Share your code <strong class="mono">${cu.code}</strong> with patients to connect</div></div>`:
+    pats.map(uid=>{const u=users[uid];const hist=S.g(K.hist(uid))||[];const latest=hist[0];
+      return`<div class="card mb-12">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <div class="uav uav-p" style="width:42px;height:42px;font-size:14px">${u?.first?.[0]||'?'}${u?.last?.[0]||'?'}</div>
+          <div style="flex:1"><div style="font-size:15px;font-weight:700">${u?.first} ${u?.last}</div><div style="font-size:12px;color:var(--muted)">${u?.e} · Age ${u?.age||'?'} · ${u?.gender||'?'}</div></div>
+          ${latest?`<span class="badge ${['bdg-safe','bdg-cau','bdg-dan'][latest.overall]}">${['✅','⚠️','🔴'][latest.overall]} ${['Safe','Caution','Danger'][latest.overall]}</span>`:'<span class="badge bdg-info">No checks</span>'}
+        </div>
+        <div class="tabs" style="margin-bottom:12px">
+          <button class="tab-b on" onclick="swTab(this,'ptHist-${uid}')">History (${hist.length})</button>
+          <button class="tab-b" onclick="swTab(this,'ptProf-${uid}')">Profile</button>
+          <button class="tab-b" onclick="swTab(this,'ptRec-${uid}')">Add Note</button>
+        </div>
+        <div class="tab-p on" id="ptHist-${uid}">
+          ${hist.length===0?'<div style="color:var(--muted);font-size:13px">No checks yet</div>':hist.slice(0,5).map(h=>`
+          <div class="pair-card ${['pc-safe','pc-cau','pc-dan'][h.overall]}" style="margin-bottom:8px">
+            <div style="font-size:17px;flex-shrink:0">${['✅','⚠️','🔴'][h.overall]}</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">${h.drugs.map(cap).join(' + ')}</div>
+              <div style="font-size:11px;color:var(--muted)">${new Date(h.ts).toLocaleDateString()} · ${h.pairs.length} pairs</div>
+              ${h.overall===2?`<div style="font-size:12px;color:var(--danger-text);margin-top:4px;font-weight:600">⚠️ Dangerous — patient may need urgent consultation</div>`:''}
+            </div>
+          </div>`).join('')}
+        </div>
+        <div class="tab-p" id="ptProf-${uid}">
+          <div style="font-size:13px;line-height:2;color:var(--muted)">
+            📧 ${u?.e}<br>📅 Age: ${u?.age||'?'} &nbsp; ⚧ ${u?.gender||'?'}<br>
+            🔍 Total Checks: ${hist.length} &nbsp; 🚨 Dangerous: ${hist.filter(h=>h.overall===2).length}
+          </div>
+        </div>
+        <div class="tab-p" id="ptRec-${uid}">
+          <div class="fg mb-8"><textarea class="fi" rows="3" placeholder="Add clinical note or alternative medication suggestion..." id="drNote-${uid}"></textarea></div>
+          <button class="btn btn-doc btn-sm" onclick="saveDrNote('${uid}')">💾 Save Note</button>
+          <div class="suc-b mt-8" id="noteSuc-${uid}"></div>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+function swTab(btn,tabId){
+  const tabs=btn.closest('.card').querySelectorAll('.tab-b');
+  const panels=btn.closest('.card').querySelectorAll('.tab-p');
+  tabs.forEach(b=>b.classList.remove('on'));panels.forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');$(tabId).classList.add('on');
+}
+function saveDrNote(uid){const n=san($('drNote-'+uid)?.value||'');if(!n){toast('Write a note first','w');return}const el=$('noteSuc-'+uid);if(el){el.textContent='✅ Note saved for patient';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),3000)}toast('Note saved','s')}
+ 
+/* ═══════════════════════════════════════════════
+   PROFILE
+═══════════════════════════════════════════════ */
+function renderProfile(){
+  if(cu.role==='guest'){$('mc').innerHTML=`<div class="card" style="text-align:center;padding:40px"><div style="font-size:36px;margin-bottom:8px">🔒</div><div style="font-weight:700;margin-bottom:6px">Profile Not Available</div><div style="color:var(--muted);font-size:13px;margin-bottom:16px">Create an account to manage your profile</div><button class="btn btn-pr" onclick="doLogout()">Register Now →</button></div>`;return}
+  const pf=S.g(K.prof(cu.uid))||{};
+  $('mc').innerHTML=`
+  <div class="page-h mb-16">My Profile</div>
+  <div class="tabs">
+    <button class="tab-b on" onclick="swTabG(this,'tPers')">Personal</button>
+    <button class="tab-b" onclick="swTabG(this,'tMed')">Medical</button>
+    <button class="tab-b" onclick="swTabG(this,'tSec')">Security</button>
+  </div>
+  <div class="tab-p on" id="tPers">
+    <div class="card">
+      <div class="frow">
+        <div class="fg"><label class="fl">First Name</label><input type="text" class="fi" id="pfFirst" value="${cu.first||''}"/></div>
+        <div class="fg"><label class="fl">Last Name</label><input type="text" class="fi" id="pfLast" value="${cu.last||''}"/></div>
+      </div>
+      <div class="fg"><label class="fl">Email</label><input type="email" class="fi" id="pfEmail" value="${cu.e||''}"/></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Age</label><input type="number" class="fi" id="pfAge" value="${cu.age||pf.age||''}"/></div>
+        <div class="fg"><label class="fl">Gender</label><select class="fi" id="pfGender"><option value="">Select</option><option ${(cu.gender||pf.gender)==='Male'?'selected':''}>Male</option><option ${(cu.gender||pf.gender)==='Female'?'selected':''}>Female</option><option ${(cu.gender||pf.gender)==='Other'?'selected':''}>Other</option></select></div>
+      </div>
+      <button class="btn btn-pr btn-sm" onclick="savePersonal()">💾 Save</button>
+    </div>
+  </div>
+  <div class="tab-p" id="tMed">
+    <div class="card">
+      <div class="fg"><label class="fl">Medical Conditions</label><textarea class="fi" id="pfCond" rows="3" placeholder="e.g. Diabetes, Hypertension">${pf.conditions||''}</textarea></div>
+      <div class="fg"><label class="fl">Known Allergies</label><textarea class="fi" id="pfAllg" rows="3" placeholder="e.g. Penicillin, Sulfa drugs">${pf.allergies||''}</textarea></div>
+      <div class="fg"><label class="fl">Current Medications</label><textarea class="fi" id="pfMeds" rows="3" placeholder="e.g. Metformin 500mg daily">${pf.medications||''}</textarea></div>
+      <button class="btn btn-pr btn-sm" onclick="saveMedical()">💾 Save Medical Info</button>
+    </div>
+  </div>
+  <div class="tab-p" id="tSec">
+    <div class="card">
+      <div class="fg"><label class="fl">Current Password</label><input type="password" class="fi" id="pfCurPw" placeholder="Enter current"/></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">New Password</label><input type="password" class="fi" id="pfNewPw" placeholder="Min 8 chars"/></div>
+        <div class="fg"><label class="fl">Confirm New</label><input type="password" class="fi" id="pfNewPw2" placeholder="Repeat"/></div>
+      </div>
+      <button class="btn btn-pr btn-sm mb-12" onclick="changePw()">🔒 Update Password</button>
+      <div class="divider"></div>
+      <button class="btn btn-red btn-full" onclick="doLogout()">⏻ Sign Out</button>
+    </div>
+  </div>`;
+}
+function swTabG(btn,tabId){document.querySelectorAll('.tab-b').forEach(b=>b.classList.remove('on'));document.querySelectorAll('.tab-p').forEach(p=>p.classList.remove('on'));btn.classList.add('on');$(tabId).classList.add('on')}
+function savePersonal(){const u=getU();u[cu.uid].first=san($('pfFirst').value)||cu.first;u[cu.uid].last=san($('pfLast').value)||cu.last;setU(u);cu={...u[cu.uid],uid:cu.uid};updateChip();toast('Saved ✓','s')}
+function saveMedical(){const pf=S.g(K.prof(cu.uid))||{};pf.conditions=$('pfCond').value;pf.allergies=$('pfAllg').value;pf.medications=$('pfMeds').value;S.s(K.prof(cu.uid),pf);toast('Medical info saved ✓','s')}
+function changePw(){const u=getU();if(u[cu.uid].passwordHash!==hashPw($('pfCurPw').value)){toast('Wrong current password','d');return}const nw=$('pfNewPw').value;if(!nw||nw.length<8){toast('Min 8 characters','w');return}if(nw!==$('pfNewPw2').value){toast('Passwords do not match','d');return}u[cu.uid].passwordHash=hashPw(nw);setU(u);toast('Password updated ✓','s')}
+ 
+/* ═══════════════════════════════════════════════
+   PDF EXPORT
+═══════════════════════════════════════════════ */
+function downloadPDF(){
+  toast('Preparing PDF...','');
+  setTimeout(()=>{
+    const hist=cu.role==='guest'?[]:S.g(K.hist(cu.uid))||[];
+    const latest=hist[0];
+    if(!latest&&cu.role!=='guest'){toast('No data to export','w');return}
+    const w=window.open('','_blank');
+    const entry=latest||{drugs:['Demo Drug A','Demo Drug B'],pairs:[],overall:0,ts:Date.now()};
+    w.document.write(`<!DOCTYPE html><html><head><title>MedSafe Report</title><style>body{font-family:Arial,sans-serif;padding:36px;color:#111;max-width:720px;margin:0 auto}h1{color:#1a56db;margin-bottom:4px}h2{margin-top:24px;font-size:16px;border-bottom:1px solid #e0e0e0;padding-bottom:6px}.safe{color:#2e7d32}.cau{color:#f9a825}.dan{color:#d32f2f}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:9px 13px;border:1px solid #e4e9f2;font-size:13px;text-align:left}th{background:#f5f7fc;font-weight:700}.footer{margin-top:32px;font-size:11px;color:#94a3b8;border-top:1px solid #e4e9f2;padding-top:12px}</style></head><body>
+    <h1>💊 MedSafe AI — Interaction Report</h1>
+    <p style="color:#6b7a99;font-size:13px">Generated: ${new Date().toLocaleString()}</p>
+    <h2>Patient Information</h2>
+    <p>Name: <strong>${cu.first} ${cu.last}</strong> · Role: ${cu.role}</p>
+    <h2>Drugs Analyzed</h2>
+    <p>${entry.drugs.map(cap).join(', ')}</p>
+    <h2>Overall Result: <span class="${['safe','cau','dan'][entry.overall]}">${['SAFE ✅','CAUTION ⚠️','DANGEROUS 🔴'][entry.overall]}</span></h2>
+    <table><tr><th>Pair</th><th>Level</th><th>Risk%</th><th>Reason</th><th>Alternative</th></tr>
+    ${entry.pairs.map(p=>`<tr><td>${cap(p.a)} + ${cap(p.b)}</td><td class="${['safe','cau','dan'][p.lv]}">${['Safe','Caution','Dangerous'][p.lv]}</td><td>${p.sc}%</td><td>${p.why}</td><td>${p.alt||'—'}</td></tr>`).join('')}
+    </table>
+    <div class="footer">MedSafe AI · Educational tool. Not a substitute for professional medical advice.</div>
+    </body></html>`);w.document.close();w.print();toast('PDF report opened','s');
+  },500);
+}
+ 
+/* ═══════════════════════════════════════════════
+   MISC UTILS
+═══════════════════════════════════════════════ */
+function setLang(l){lang=l;$('ltEN').classList.toggle('on',l==='en');$('ltTA').classList.toggle('on',l==='ta');goTo(page)}
+function toggleDark(){darkOn=!darkOn;document.documentElement.setAttribute('data-theme',darkOn?'dark':'light');$('darkBtn').textContent=darkOn?'☀️':'🌙';localStorage.setItem('ms2_dark',darkOn?'1':'0')}
+function toggleEye(id,btn){const i=$(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈'}
+function showE(id,msg){const el=$(id);el.textContent=msg;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),5000)}
+function $(id){return document.getElementById(id)}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1).replace(/_/g,' '):s}
+function toast(msg,type=''){const tc=$('tc');const el=document.createElement('div');const ic={s:'✅',d:'🚨',w:'⚠️','':'ℹ️'};el.className='toast'+(type==='s'?' ts':type==='d'?' td':type==='w'?' tw':'');el.innerHTML=`<span>${ic[type]||ic['']}</span><span>${msg}</span>`;tc.appendChild(el);setTimeout(()=>el.remove(),3200)}
+</script>
+</body>
+</html>

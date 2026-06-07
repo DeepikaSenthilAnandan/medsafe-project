@@ -1,0 +1,38 @@
+[
+  {
+    "drug_a": "aspirin",
+    "drug_b": "warfarin",
+    "severity_level": 2,
+    "risk_score": 92,
+    "mechanism": "Antiplatelet synergy + anticoagulant effect increases bleeding hazard.",
+    "precaution": "Avoid co-administration. Monitor Prothrombin time/INR if necessary.",
+    "alternative": "Switch aspirin to Paracetamol for analgesia if appropriate."
+  },
+  {
+    "drug_a": "simvastatin",
+    "drug_b": "clarithromycin",
+    "severity_level": 2,
+    "risk_score": 88,
+    "mechanism": "CYP3A4 inhibition increases statin systemic exposure.",
+    "precaution": "Hold simvastatin during the short course of clarithromycin therapy.",
+    "alternative": "Switch to pravastatin or rosuvastatin (non-CYP3A4 dependent)."
+  },
+  {
+    "drug_a": "lisinopril",
+    "drug_b": "spironolactone",
+    "severity_level": 1,
+    "risk_score": 60,
+    "mechanism": "Additive hyperkalemia risk via dual potassium-sparing path.",
+    "precaution": "Avoid potassium supplements; closely monitor serum potassium levels.",
+    "alternative": "Substitute spironolactone with a loop diuretic if clinically feasible."
+  },
+  {
+    "drug_a": "paracetamol",
+    "drug_b": "amoxicillin",
+    "severity_level": 0,
+    "risk_score": 2,
+    "mechanism": "No dangerous interaction identified.",
+    "precaution": "Standard therapeutic dosing guidelines apply.",
+    "alternative": "None needed."
+  }
+]

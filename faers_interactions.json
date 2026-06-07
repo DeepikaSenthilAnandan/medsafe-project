@@ -1,0 +1,202 @@
+[
+  {
+    "drug_a": "warfarin",
+    "drug_b": "aspirin",
+    "severity": 2,
+    "risk_score": 95,
+    "reason": "FAERS: Severe bleeding risk from dual anticoagulation - increased risk of major hemorrhage",
+    "mechanism": "Pharmacodynamic synergy - Both inhibit hemostasis through different mechanisms",
+    "precaution": "Avoid combination; use alternative anticoagulant. If combination necessary, monitor INR closely and reduce aspirin dose",
+    "alternative": "Clopidogrel with caution or use heparin under supervision"
+  },
+  {
+    "drug_a": "ssri",
+    "drug_b": "maoi",
+    "severity": 2,
+    "risk_score": 98,
+    "reason": "FAERS: Serotonin syndrome - potentially fatal CNS crisis with hypertension, hyperthermia, rigidity",
+    "mechanism": "Serotonergic excess from dual serotonin pathway inhibition",
+    "precaution": "Never combine under any circumstances. Requires 2-week washout after stopping SSRI before starting MAOI",
+    "alternative": "Switch to alternative antidepressant class; consult psychiatrist for safe transition"
+  },
+  {
+    "drug_a": "nitrates",
+    "drug_b": "sildenafil",
+    "severity": 2,
+    "risk_score": 97,
+    "reason": "FAERS: Catastrophic hypotension from dual vasodilation - can cause syncope, MI, stroke",
+    "mechanism": "Additive vasodilation through different pathways - synergistic hypotensive effect",
+    "precaution": "Absolutely contraindicated - no safe dosing combination exists",
+    "alternative": "For erectile dysfunction: consider tadalafil only after nitrate discontinued and adequate washout"
+  },
+  {
+    "drug_a": "alcohol",
+    "drug_b": "benzodiazepines",
+    "severity": 2,
+    "risk_score": 95,
+    "reason": "FAERS: Fatal respiratory depression and CNS synergy - death possible with overdose",
+    "mechanism": "Additive CNS depression with impaired respiratory drive",
+    "precaution": "Absolutely contraindicated - alcohol strictly forbidden with benzodiazepines",
+    "alternative": "No safe alternative - complete abstinence from alcohol required"
+  },
+  {
+    "drug_a": "methotrexate",
+    "drug_b": "nsaids",
+    "severity": 2,
+    "risk_score": 90,
+    "reason": "FAERS: Bone marrow toxicity and renal damage from reduced methotrexate excretion",
+    "mechanism": "Renal tubular competition - NSAIDs reduce renal clearance of methotrexate",
+    "precaution": "Avoid all NSAIDs including ibuprofen, naproxen - completely contraindicated",
+    "alternative": "Use paracetamol for pain; ensure adequate hydration with methotrexate"
+  },
+  {
+    "drug_a": "amiodarone",
+    "drug_b": "digoxin",
+    "severity": 2,
+    "risk_score": 89,
+    "reason": "FAERS: Digoxin toxicity - amiodarone raises digoxin levels 50-100% causing arrhythmias",
+    "mechanism": "CYP3A4 and P-glycoprotein inhibition reducing digoxin clearance",
+    "precaution": "Must reduce digoxin dose by 50%; monitor serum levels weekly then monthly",
+    "alternative": "Use dronedarone as alternative antiarrhythmic with lower interaction potential"
+  },
+  {
+    "drug_a": "ibuprofen",
+    "drug_b": "lithium",
+    "severity": 2,
+    "risk_score": 88,
+    "reason": "FAERS: Lithium toxicity from reduced renal excretion - can cause encephalopathy",
+    "mechanism": "Renal competition - NSAIDs reduce lithium clearance",
+    "precaution": "Avoid all NSAIDs with lithium - use only paracetamol for pain",
+    "alternative": "Use paracetamol; consider topical NSAIDs if local pain management needed"
+  },
+  {
+    "drug_a": "clarithromycin",
+    "drug_b": "simvastatin",
+    "severity": 2,
+    "risk_score": 85,
+    "reason": "FAERS: Rhabdomyolysis and myopathy - statin levels increased dramatically",
+    "mechanism": "CYP3A4 inhibition reducing statin metabolism",
+    "precaution": "Hold simvastatin during clarithromycin course; restart after washout",
+    "alternative": "Switch to pravastatin or rosuvastatin (not CYP3A4 dependent)"
+  },
+  {
+    "drug_a": "ssri",
+    "drug_b": "tramadol",
+    "severity": 2,
+    "risk_score": 83,
+    "reason": "FAERS: Serotonin syndrome risk plus seizures - CNS toxicity",
+    "mechanism": "Combined serotonergic activity from dual pathway inhibition",
+    "precaution": "Avoid combination; use alternative analgesic",
+    "alternative": "Use codeine or oxycodone instead (with monitoring for CNS effects)"
+  },
+  {
+    "drug_a": "fluconazole",
+    "drug_b": "warfarin",
+    "severity": 2,
+    "risk_score": 86,
+    "reason": "FAERS: Bleeding - fluconazole raises warfarin levels significantly",
+    "mechanism": "CYP2C9 inhibition reducing warfarin metabolism",
+    "precaution": "Reduce warfarin dose; monitor INR daily during treatment",
+    "alternative": "Use terbinafine topically if possible; alternatives: anidulafungin IV"
+  },
+  {
+    "drug_a": "metformin",
+    "drug_b": "ibuprofen",
+    "severity": 1,
+    "risk_score": 55,
+    "reason": "FAERS: Renal impairment - NSAIDs can reduce metformin clearance triggering lactic acidosis",
+    "mechanism": "Renal function impairment from NSAID use",
+    "precaution": "Monitor kidney function closely; use paracetamol instead",
+    "alternative": "Use paracetamol for pain; avoid prolonged NSAID use with metformin"
+  },
+  {
+    "drug_a": "lisinopril",
+    "drug_b": "potassium",
+    "severity": 1,
+    "risk_score": 60,
+    "reason": "FAERS: Hyperkalemia - ACE inhibitors retain potassium",
+    "mechanism": "Additive potassium retention from dual mechanism blockade",
+    "precaution": "Avoid potassium supplements; monitor serum K+ regularly (monthly or more)",
+    "alternative": "Dietary review instead of supplementation; increase intake of K+ foods if needed"
+  },
+  {
+    "drug_a": "atorvastatin",
+    "drug_b": "grapefruit",
+    "severity": 1,
+    "risk_score": 52,
+    "reason": "FAERS: Grapefruit raises statin levels via CYP3A4 inhibition",
+    "mechanism": "CYP3A4 inhibition - furanocoumarins in grapefruit juice",
+    "precaution": "Avoid grapefruit; take statin at different time than grapefruit",
+    "alternative": "Switch to pravastatin (not affected by grapefruit)"
+  },
+  {
+    "drug_a": "digoxin",
+    "drug_b": "furosemide",
+    "severity": 1,
+    "risk_score": 58,
+    "reason": "FAERS: Digoxin toxicity from hypokalemia - furosemide causes K+ loss",
+    "mechanism": "Electrolyte imbalance - hypokalemia increases digoxin sensitivity",
+    "precaution": "Monitor potassium; supplement if low; check digoxin levels",
+    "alternative": "Add potassium-sparing diuretic like spironolactone"
+  },
+  {
+    "drug_a": "metoprolol",
+    "drug_b": "verapamil",
+    "severity": 1,
+    "risk_score": 62,
+    "reason": "FAERS: Severe bradycardia and heart block - both slow conduction",
+    "mechanism": "Additive cardiac depression via AV node slowing",
+    "precaution": "Monitor heart rate and ECG closely; avoid combination if possible",
+    "alternative": "Use amlodipine (calcium channel blocker without beta effects)"
+  },
+  {
+    "drug_a": "paracetamol",
+    "drug_b": "cetirizine",
+    "severity": 0,
+    "risk_score": 3,
+    "reason": "Safe combination - no known interaction documented in FAERS",
+    "mechanism": "No interaction - different mechanisms of action",
+    "precaution": "Standard dosing appropriate",
+    "alternative": ""
+  },
+  {
+    "drug_a": "metformin",
+    "drug_b": "lisinopril",
+    "severity": 0,
+    "risk_score": 4,
+    "reason": "Safe standard combination for diabetes with hypertension",
+    "mechanism": "No interaction - different pharmacological targets",
+    "precaution": "Monitor renal function periodically",
+    "alternative": ""
+  },
+  {
+    "drug_a": "amoxicillin",
+    "drug_b": "paracetamol",
+    "severity": 0,
+    "risk_score": 2,
+    "reason": "Routinely co-prescribed safely in clinical practice",
+    "mechanism": "No interaction - different mechanisms",
+    "precaution": "Standard dosing",
+    "alternative": ""
+  },
+  {
+    "drug_a": "atorvastatin",
+    "drug_b": "lisinopril",
+    "severity": 0,
+    "risk_score": 3,
+    "reason": "Common safe cardiovascular combination",
+    "mechanism": "No interaction - complementary cardiovascular benefits",
+    "precaution": "Monitor liver function and renal function",
+    "alternative": ""
+  },
+  {
+    "drug_a": "aspirin",
+    "drug_b": "metformin",
+    "severity": 0,
+    "risk_score": 5,
+    "reason": "Low-dose aspirin with metformin: no relevant interaction",
+    "mechanism": "Different mechanisms - no pharmacokinetic interaction",
+    "precaution": "Standard dosing",
+    "alternative": ""
+  }
+]
